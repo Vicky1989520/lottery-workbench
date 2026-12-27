@@ -690,83 +690,296 @@ function ticketStatus(game, ev){
 }
 
 /* ---------- 拍照识别（本机 OCR，照片不上传） ---------- */
-function expandMergedToken(tok){
-  /* OCR 把几个号码粘成一串时按两位拆，如 0410232833 -> 04 10 23 28 33 */
-  if (tok.length < 4 || tok.length % 2 !== 0 || tok.length > 16) return null;
-  var out = [];
-  for (var i=0;i<tok.length;i+=2){
-    var n = parseInt(tok.slice(i,i+2),10);
-    if (n < 1 || n > 35) return null;
-    out.push(n);
-  }
-  return out;
+/* 识别思路（用真实票图回归过）：中文包会把 3 认成 5、0 认成字母 o，
+   号码用英文包认最准；期号、倍数、追加、胆拖这些中文信息用中文包认。
+   多遍识别（自适应二值化 / 灰度增强 / 裁剪、不同版面模式）互相投票，
+   再按彩票版式解析：圈号行、+ 号分前后区、号码升序校验。 */
+function normalizeOcrText(text){
+  return String(text || "")
+    .replace(/[０-９]/g, function(ch){ return String(ch.charCodeAt(0) - 65296); })
+    .replace(/[Ａ-Ｚａ-ｚ]/g, function(ch){
+      return String.fromCharCode(ch.charCodeAt(0) - (ch <= "Ｚ" ? 65313 : 65345)); })
+    .replace(/＋/g, "+").replace(/－/g, "-")
+    .replace(/[①-⑳]/g, " ");
 }
-function lineNumbers(line){
-  var toks = line.match(/\d+/g) || [], nums = [], bad = false;
-  toks.forEach(function(tok){
-    if (tok.length <= 2){ var n = parseInt(tok,10); if (n>=1 && n<=35) nums.push(n); }
-    else {
-      var ex = expandMergedToken(tok);
-      if (ex) nums = nums.concat(ex); else bad = true;
+/* 把一串粘连的数字拆成号码：0211 -> 02 11，123235 -> 12 32 35，001 -> 01。
+   优先两位一拆、升序；超出范围的拆法重罚但不直接丢弃整行。 */
+function segmentDigits(s, max){
+  if (s.length <= 2){ var single = parseInt(s, 10); return single > 0 ? [single] : []; }
+  var n = s.length, best = new Array(n + 1).fill(null);
+  best[n] = { nums:[], score:0 };
+  for (var i = n - 1; i >= 0; i--){
+    var cand = null;
+    for (var len = 1; len <= 2 && i + len <= n; len++){
+      var chunk = s.slice(i, i + len), val = parseInt(chunk, 10);
+      var rest = best[i + len];
+      if (!rest) continue;
+      if (val === 0) continue;
+      var sc = rest.score + (len === 2 ? 6 : 1);
+      if (val > max) sc -= 25;
+      if (rest.nums.length && val < rest.nums[0]) sc -= 4;
+      if (rest.nums.length && val === rest.nums[0]) sc -= 8;
+      if (!cand || sc > cand.score) cand = { nums:[val].concat(rest.nums), score:sc };
     }
-  });
-  return { nums:nums, bad:bad };
+    if (s[i] === "0" && best[i + 1]){ /* 多认出的一个 0，跳过 */
+      var skip = { nums:best[i + 1].nums, score:best[i + 1].score - 3 };
+      if (!cand || skip.score > cand.score) cand = skip;
+    }
+    best[i] = cand;
+  }
+  return best[0] ? best[0].nums : [];
 }
-function parseTicketText(text, fallbackGame){
-  var clean = String(text || "")
-    .replace(/[①②③④⑤⑥⑦⑧⑨⑩]/g, " ")
-    .replace(/(\d)[Oo](\d)/g, "$10$2").replace(/(\d)[Oo](\d)/g, "$10$2");
-  var game = /大乐透/.test(clean) ? "dlt" : /双色球/.test(clean) ? "ssq" : fallbackGame;
+function tokenNumbers(tok, max){
+  if (!/\d/.test(tok) && !/^[OoQlIsSBZfFg@®©]{1,3}$/.test(tok)) return [];
+  var s = "";
+  for (var i = 0; i < tok.length; i++){
+    var ch = tok[i];
+    if (ch >= "0" && ch <= "9") s += ch;
+    else if (ch === "O" || ch === "o" || ch === "Q") s += "0";
+    else if (ch === "l" || ch === "I" || ch === "|") s += "1";
+    else if (ch === "S" || ch === "s") s += "5";
+    else if (ch === "B") s += "8";
+    else if (ch === "Z") s += "2";
+    else if (ch === "f" || ch === "F") s += "7";
+    else if (ch === "g") s += "9";
+  }
+  if (!s || s.length > 14) return [];
+  if (/^0\d\d$/.test(s) && s[1] === "0") s = s.slice(1); /* O01 -> 01 */
+  return segmentDigits(s, max);
+}
+function sideNumbers(text, max){
+  var nums = [];
+  String(text).split(/\s+/).forEach(function(tok){
+    if (tok) nums = nums.concat(tokenNumbers(tok, max));
+  });
+  return nums;
+}
+function isAscending(list){
+  for (var i = 1; i < list.length; i++) if (list[i] <= list[i - 1]) return false;
+  return true;
+}
+function scoreBet(game, bet){
+  var c = GAMES[game], sc = 0;
+  if (bet.main.length === c.mainCount) sc += 20;
+  else if (bet.main.length > c.mainCount) sc += 12;
+  else sc -= 15 * (c.mainCount - bet.main.length);
+  if (bet.special.length === c.specialCount) sc += 15;
+  else if (bet.special.length > c.specialCount) sc += 8;
+  else sc -= 15;
+  if (isAscending(bet.main)) sc += 10;
+  if (isAscending(bet.special)) sc += 5;
+  if (bet.main.every(function(n){ return n >= 1 && n <= c.mainMax; }) &&
+      bet.special.every(function(n){ return n >= 1 && n <= c.specialMax; })) sc += 10;
+  else sc -= 20;
+  if (bet.main.length > 10) sc -= (bet.main.length - 10) * 6;
+  if (bet.special.length > 6) sc -= (bet.special.length - 6) * 6;
+  var seen = {}, dup = false;
+  bet.main.concat(bet.dan || []).forEach(function(n){ if (seen[n]) dup = true; seen[n] = 1; });
+  if (!dup) sc += 5;
+  return sc;
+}
+function betIsClean(game, bet){
   var c = GAMES[game];
-  var issueM = clean.match(/第\s*(\d{5})\s*期/) || clean.match(/(\d{5})\s*期/) ||
-               clean.match(/期号\D{0,4}(\d{5})/);
-  var multM = clean.match(/倍数\D{0,3}(\d{1,3})/) || clean.match(/(\d{1,3})\s*倍/);
-  var additional = game === "dlt" && /追加/.test(clean) && !/未追加|不追加|无追加/.test(clean);
-  var bets = [], pendingDan = null, pendingTuo = null;
+  return bet.main.length >= c.mainCount - (bet.dan ? bet.dan.length : 0) &&
+    bet.special.length >= c.specialCount &&
+    isAscending(bet.main) && isAscending(bet.special) &&
+    bet.main.every(function(n){ return n >= 1 && n <= c.mainMax; }) &&
+    bet.special.every(function(n){ return n >= 1 && n <= c.specialMax; });
+}
+function parseBetsFor(game, clean, label){
+  var c = GAMES[game], bets = [], pendingDan = null, pendingTuo = null, expected = 1;
   clean.split(/\n+/).forEach(function(raw){
     var line = raw.trim();
     if (!line) return;
-    if (/金额|流水|日期|开奖|兑奖|销售|地址|电话|期号|投注站|合计|总计/.test(line)) return;
-    var isDan = /胆/.test(line), isTuo = /拖/.test(line);
-    var parts = line.split(/[+＋\-—–~]/);
-    if (parts.length >= 2 && !isDan && !isTuo){
-      var left = lineNumbers(parts[0]), right = lineNumbers(parts.slice(1).join(" "));
-      if (!left.bad && !right.bad &&
-          left.nums.length >= c.mainCount && right.nums.length >= c.specialCount &&
-          left.nums.length <= 20 && right.nums.length <= 16){
-        bets.push({ main:left.nums, special:right.nums, dan:[] });
-        return;
-      }
+    if (/(\d{4,}\s*[-—]\s*){2,}/.test(line)) return;            /* 流水号行 */
+    if (/\d{2}\/\d{2}\/\d{2}/.test(line) || /\d{4}\s*年/.test(line)) return;
+    if (/合计|总计|金额|贡献|套餐|幸运|选号|感谢|兑奖|销售|地址|电话|投注站|公益/.test(line) &&
+        line.indexOf("+") < 0) return;
+    var danM = line.match(/胆[码号]?\s*[:：]?\s*([^拖+]+)/);
+    var tuoM = line.match(/拖[码号]?\s*[:：]?\s*([^+]+)/);
+    if (danM || tuoM){
+      if (danM) pendingDan = sideNumbers(danM[1], c.mainMax);
+      if (tuoM) pendingTuo = sideNumbers(tuoM[1], c.mainMax);
+      if (line.indexOf("+") < 0) return;
     }
-    var ln = lineNumbers(line);
-    if (ln.bad || !ln.nums.length) return;
-    if (isDan){ pendingDan = ln.nums; return; }
-    if (isTuo){ pendingTuo = ln.nums; return; }
-    if (pendingDan && pendingTuo){
-      /* 胆拖票：胆码、拖码之后跟后区/蓝球一行 */
-      if (ln.nums.length >= c.specialCount && ln.nums.length <= c.specialCount + 4){
-        bets.push({ main:pendingTuo, special:ln.nums, dan:pendingDan });
-        pendingDan = null; pendingTuo = null;
-        return;
+    if (line.indexOf("+") >= 0){
+      var cut = line.indexOf("+");
+      var left = sideNumbers(line.slice(0, cut), c.mainMax);
+      var right = sideNumbers(line.slice(cut + 1), Math.max(c.specialMax, 16));
+      /* 行首圈号 ①②③ 被认成数字时丢掉：正好多一个、且就是第几注 */
+      if (left.length === c.mainCount + 1 && left[0] >= 1 && left[0] <= 10 &&
+          left[0] === expected && isAscending(left.slice(1)) &&
+          right.length === c.specialCount && label !== "compound")
+        left = left.slice(1);
+      else if (left.length > c.mainCount + 1 && left[0] === expected &&
+               isAscending(left.slice(1)) && !isAscending(left))
+        left = left.slice(1);
+      if (right.length > c.specialCount)
+        right = right.filter(function(n){ return n <= c.specialMax; });
+      if (left.length > c.mainCount)
+        left = left.filter(function(n){ return n <= c.mainMax; });
+      if (right.length === c.specialCount + 1 && left.length === c.mainCount &&
+          label !== "compound" && isAscending(right.slice(1)))
+        right = right.slice(1);
+      /* + 号位置认偏时按注数重新切分 */
+      if ((left.length < c.mainCount || right.length < c.specialCount) &&
+          left.length + right.length === c.mainCount + c.specialCount){
+        var all = left.concat(right);
+        left = all.slice(0, c.mainCount); right = all.slice(c.mainCount);
       }
+      if (pendingDan && pendingTuo){
+        bets.push({ main:pendingTuo, special:right, dan:pendingDan });
+        pendingDan = null; pendingTuo = null;
+      } else if (left.length >= c.mainCount - 1 && right.length >= 1 &&
+                 left.length <= 20 && right.length <= 16){
+        bets.push({ main:left, special:right, dan:[] });
+      }
+      expected++;
+      return;
+    }
+    var nums = sideNumbers(line, c.mainMax);
+    if (!nums.length) return;
+    if (pendingDan && pendingTuo){
+      if (nums.length >= c.specialCount && nums.length <= c.specialCount + 4){
+        bets.push({ main:pendingTuo, special:nums, dan:pendingDan });
+        pendingDan = null; pendingTuo = null;
+        expected++;
+      }
+      return;
     }
     var total = c.mainCount + c.specialCount;
-    if (ln.nums.length >= total && ln.nums.length <= 24){
-      var special = ln.nums.slice(ln.nums.length - c.specialCount);
-      var main = ln.nums.slice(0, ln.nums.length - c.specialCount);
-      if (main.every(function(n){return n<=c.mainMax;}) &&
-          special.every(function(n){return n<=c.specialMax;}))
+    if (nums.length === total + 1 && nums[0] === expected && nums[0] <= 10 &&
+        label !== "compound")
+      nums = nums.slice(1);
+    if (nums.length >= total && nums.length <= 24 && !/期|倍|元/.test(line)){
+      var special = nums.slice(nums.length - c.specialCount);
+      var main = nums.slice(0, nums.length - c.specialCount);
+      if (isAscending(main) && isAscending(special) &&
+          main.every(function(n){ return n <= c.mainMax; }) &&
+          special.every(function(n){ return n <= c.specialMax; })){
         bets.push({ main:main, special:special, dan:[] });
+        expected++;
+      }
     }
   });
   var seen = {}, uniq = [];
   bets.forEach(function(b){
-    var key = b.dan.join(",")+"|"+b.main.join(",")+"|"+b.special.join(",");
+    var key = (b.dan || []).join(",") + "|" + b.main.join(",") + "|" + b.special.join(",");
     if (!seen[key]){ seen[key] = 1; uniq.push(b); }
   });
-  return { game:game, issue:issueM ? issueM[1] : "",
-    multiplier:multM ? Math.max(1, parseInt(multM[1],10)||1) : 1,
-    additional:additional, bets:uniq.slice(0,10) };
+  return uniq.slice(0, 10);
+}
+function knownIssue(game, issue){
+  if (!issue) return false;
+  if (issue === issueOf(game)) return true;
+  return drawsOf(game).some(function(d){ return d[0] === issue; });
+}
+function extractIssue(clean, game){
+  var m = clean.match(/第\s*(\d{5})\s*期/) || clean.match(/(\d{5})\s*期/) ||
+          clean.match(/期号\D{0,4}(\d{5})/);
+  if (m) return { issue:m[1], conf:3 };
+  /* 英文包会把「期」认成 8/4 等数字：26148期 -> 261488，靠已知期号校验 */
+  var lines = clean.split(/\n+/).slice(0, 8), found = null;
+  lines.forEach(function(line){
+    if (found) return;
+    (line.match(/\d{5,6}/g) || []).forEach(function(tok){
+      if (found) return;
+      var cand = tok.length === 6 ? tok.slice(0, 5) : tok;
+      if (knownIssue(game, cand)) found = { issue:cand, conf:2 };
+      else if (tok.length === 5 && /^(2\d)(0\d\d|1[0-6]\d)$/.test(tok) &&
+               !/[-—]/.test(line))
+        found = { issue:tok, conf:1 };
+    });
+  });
+  return found || { issue:"", conf:0 };
+}
+function parseTicketText(text, fallbackGame){
+  var clean = normalizeOcrText(text);
+  var keywordGame = /大乐透/.test(clean) ? "dlt" : /双色球/.test(clean) ? "ssq" : "";
+  var label = /复式/.test(clean) ? "compound" : /胆拖/.test(clean) ? "dantuo" :
+              /单式/.test(clean) ? "single" : "";
+  var amountM = clean.match(/合计\D{0,3}(\d+(?:\.\d+)?)\s*元/) ||
+                clean.match(/金额\D{0,3}(\d+(?:\.\d+)?)\s*元/);
+  var amount = amountM ? parseFloat(amountM[1]) : 0;
+  var additional = /追加/.test(clean) && !/未追加|不追加|无追加/.test(clean);
+  var multM = clean.match(/倍数\D{0,3}(\d{1,3})/) || clean.match(/(\d{1,3})\s*倍/);
+  var multiplier = multM ? Math.max(1, parseInt(multM[1], 10) || 1) : 1;
+  var multConf = multM ? 3 : 0;
+  if (!multM){
+    var fuzzy = clean.match(/[单复]式票?\D{0,8}?(\d{1,3})\s*[售信%]/);
+    if (fuzzy){ multiplier = Math.max(1, parseInt(fuzzy[1], 10) || 1); multConf = 1; }
+  }
+  var gamesToTry = keywordGame ? [keywordGame]
+    : (fallbackGame === "ssq" ? ["ssq", "dlt"] : ["dlt", "ssq"]);
+  var best = null;
+  gamesToTry.forEach(function(game){
+    var bets = parseBetsFor(game, clean, label);
+    var score = bets.reduce(function(a, b){ return a + scoreBet(game, b); }, 0);
+    if (keywordGame) score += 30;
+    if (game === fallbackGame) score += 5;
+    if (!best || score > best.score) best = { game:game, bets:bets, score:score };
+  });
+  var game = best.game, bets = best.bets;
+  /* 用合计金额反推倍数 / 是否追加，互相校验 */
+  if (amount > 0 && bets.length){
+    [2, 3].forEach(function(price){
+      var per = bets.length * price;
+      if (amount % per === 0){
+        var inferred = amount / per;
+        if (multConf < 3 && inferred >= 1 && inferred <= 999){
+          if (price === 3 && game === "dlt") additional = true;
+          if (price === 2 || additional){ multiplier = inferred; multConf = 2; }
+        }
+      }
+    });
+  }
+  var iss = extractIssue(clean, game);
+  var perfect = bets.length > 0 && bets.every(function(b){ return betIsClean(game, b); });
+  return { game:game, gameByKeyword:!!keywordGame, issue:iss.issue, issueConf:iss.conf,
+    multiplier:multiplier, multConf:multConf, additional:additional && game === "dlt",
+    amount:amount, bets:bets, score:best.score, perfect:perfect, text:clean };
+}
+/* 多遍结果合并：注数相同则逐注投票，期号/倍数取把握最大的 */
+function mergeParses(parses){
+  var withBets = parses.filter(function(p){ return p && p.bets.length; });
+  var base = withBets.slice().sort(function(a, b){
+    return b.score * (b.weight || 1) - a.score * (a.weight || 1); })[0] ||
+             parses[0];
+  if (!base) return null;
+  var game = base.game;
+  var sameGame = parses.filter(function(p){ return p && p.game === game; });
+  var bets = base.bets;
+  var sameCount = withBets.filter(function(p){
+    return p.game === game && p.bets.length === bets.length; });
+  if (sameCount.length > 1){
+    bets = bets.map(function(_, i){
+      var votes = {};
+      sameCount.forEach(function(p){
+        var b = p.bets[i];
+        var key = (b.dan || []).join(",") + "|" + b.main.join(",") + "|" + b.special.join(",");
+        votes[key] = (votes[key] || 0) + Math.max(scoreBet(game, b), 1) * (p.weight || 1);
+        votes[key + "#bet"] = b;
+      });
+      var winKey = Object.keys(votes).filter(function(k){ return k.indexOf("#") < 0; })
+        .sort(function(a, b){ return votes[b] - votes[a]; })[0];
+      return votes[winKey + "#bet"];
+    });
+  }
+  function pickField(field, confField){
+    var bestP = null;
+    sameGame.forEach(function(p){
+      if (p[field] && (!bestP || p[confField] > bestP[confField])) bestP = p;
+    });
+    return bestP;
+  }
+  var issP = pickField("issue", "issueConf");
+  var multP = pickField("multiplier", "multConf");
+  var score = bets.reduce(function(a, b){ return a + scoreBet(game, b); }, 0);
+  return { game:game, issue:issP ? issP.issue : "", issueConf:issP ? issP.issueConf : 0,
+    multiplier:multP ? multP.multiplier : 1, multConf:multP ? multP.multConf : 0,
+    additional:sameGame.some(function(p){ return p.additional; }),
+    bets:bets, score:score,
+    perfect:bets.length > 0 && bets.every(function(b){ return betIsClean(game, b); }) };
 }
 var ocrScriptPromise = null;
 function loadOcrScript(){
@@ -782,17 +995,143 @@ function loadOcrScript(){
       if (i >= urls.length){ ocrScriptPromise = null; reject(new Error("load")); return; }
       var s = document.createElement("script");
       s.src = urls[i];
-      s.onload = function(){ window.Tesseract ? resolve() : tryNext(i+1); };
-      s.onerror = function(){ tryNext(i+1); };
+      s.onload = function(){ window.Tesseract ? resolve() : tryNext(i + 1); };
+      s.onerror = function(){ tryNext(i + 1); };
       document.head.appendChild(s);
     })(0);
   });
   return ocrScriptPromise;
 }
+function ocrWorkerConfigs(lang){
+  return [
+    { workerPath:"https://cdn.bootcdn.net/ajax/libs/tesseract.js/5.1.1/worker.min.js",
+      corePath:"https://registry.npmmirror.com/tesseract.js-core/5.1.0/files",
+      langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/" + lang + "/4.0.0_best_int" },
+    { workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+      corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0",
+      langPath:"https://fastly.jsdelivr.net/npm/@tesseract.js-data/" + lang + "/4.0.0_best_int" },
+    { workerPath:"https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js",
+      corePath:"https://unpkg.com/tesseract.js-core@5.1.0",
+      langPath:"https://unpkg.com/@tesseract.js-data/" + lang + "@1.0.0/4.0.0_best_int" },
+    {}
+  ];
+}
+function createOcrWorker(lang, onProgress){
+  var configs = ocrWorkerConfigs(lang);
+  function attempt(i){
+    if (i >= configs.length) return Promise.reject(new Error("worker"));
+    var opts = {};
+    Object.keys(configs[i]).forEach(function(k){ opts[k] = configs[i][k]; });
+    opts.logger = function(m){
+      if (m.status === "recognizing text" && onProgress)
+        onProgress(Math.round((m.progress || 0) * 100));
+    };
+    var created = window.Tesseract.createWorker(lang, 1, opts);
+    var timeout = new Promise(function(_, reject){
+      setTimeout(function(){ reject(new Error("timeout")); }, 45000);
+    });
+    return Promise.race([created, timeout]).catch(function(err){
+      created.then(function(w){ return w.terminate(); }).catch(function(){});
+      if (i + 1 < configs.length) return attempt(i + 1);
+      throw err;
+    });
+  }
+  return attempt(0);
+}
 function setOcrStatus(text, isError){
   state.verify.ocrStatus = text; state.verify.ocrError = !!isError;
   var el = document.getElementById("ocr-status");
   if (el){ el.textContent = text; el.className = "ocr-status" + (isError ? " err" : ""); el.hidden = !text; }
+}
+/* 图片预处理：放大 + 灰度拉伸 + 锐化；再做一版自适应二值化去背景阴影 */
+function makeOcrVariants(img){
+  var longSide = Math.max(img.width, img.height);
+  var target = longSide < 2000 ? Math.min(2000, longSide * 2) : Math.min(longSide, 2200);
+  var scale = target / longSide;
+  var w = Math.max(1, Math.round(img.width * scale));
+  var h = Math.max(1, Math.round(img.height * scale));
+  var grayCanvas = document.createElement("canvas");
+  grayCanvas.width = w; grayCanvas.height = h;
+  var gctx = grayCanvas.getContext("2d", { willReadFrequently:true });
+  gctx.imageSmoothingEnabled = true;
+  gctx.imageSmoothingQuality = "high";
+  gctx.drawImage(img, 0, 0, w, h);
+  var data = gctx.getImageData(0, 0, w, h), px = data.data;
+  var gray = new Float32Array(w * h), hist = new Array(256).fill(0);
+  for (var i = 0, p = 0; i < px.length; i += 4, p++){
+    var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+    gray[p] = g; hist[Math.max(0, Math.min(255, Math.round(g)))]++;
+  }
+  var total = w * h, lo = 0, hi = 255, acc = 0;
+  for (var v = 0; v < 256; v++){ acc += hist[v]; if (acc >= total * 0.01){ lo = v; break; } }
+  acc = 0;
+  for (var v2 = 255; v2 >= 0; v2--){ acc += hist[v2]; if (acc >= total * 0.01){ hi = v2; break; } }
+  if (hi - lo < 40){ lo = 0; hi = 255; }
+  var stretched = new Float32Array(w * h);
+  for (var q = 0; q < total; q++)
+    stretched[q] = Math.max(0, Math.min(255, (gray[q] - lo) * 255 / (hi - lo)));
+  /* 轻锐化 */
+  var sharp = new Float32Array(stretched);
+  for (var y = 1; y < h - 1; y++){
+    for (var x = 1; x < w - 1; x++){
+      var idx = y * w + x;
+      var blur = (stretched[idx - w] + stretched[idx + w] +
+                  stretched[idx - 1] + stretched[idx + 1]) / 4;
+      sharp[idx] = Math.max(0, Math.min(255, stretched[idx] + 0.45 * (stretched[idx] - blur)));
+    }
+  }
+  for (var i2 = 0, p2 = 0; i2 < px.length; i2 += 4, p2++)
+    px[i2] = px[i2 + 1] = px[i2 + 2] = sharp[p2];
+  gctx.putImageData(data, 0, 0);
+  /* 自适应阈值（积分图算局部均值） */
+  var adaptCanvas = document.createElement("canvas");
+  adaptCanvas.width = w; adaptCanvas.height = h;
+  var actx = adaptCanvas.getContext("2d");
+  var adata = actx.createImageData(w, h), apx = adata.data;
+  var integral = new Float64Array((w + 1) * (h + 1));
+  for (var yy = 0; yy < h; yy++){
+    var rowSum = 0;
+    for (var xx = 0; xx < w; xx++){
+      rowSum += stretched[yy * w + xx];
+      integral[(yy + 1) * (w + 1) + xx + 1] = integral[yy * (w + 1) + xx + 1] + rowSum;
+    }
+  }
+  var win = Math.max(31, Math.round(w / 24) | 1), r = (win - 1) / 2, C = 16;
+  for (var y3 = 0; y3 < h; y3++){
+    var y0 = Math.max(0, y3 - r), y1 = Math.min(h, y3 + r + 1);
+    for (var x3 = 0; x3 < w; x3++){
+      var x0 = Math.max(0, x3 - r), x1 = Math.min(w, x3 + r + 1);
+      var sum = integral[y1 * (w + 1) + x1] - integral[y0 * (w + 1) + x1] -
+                integral[y1 * (w + 1) + x0] + integral[y0 * (w + 1) + x0];
+      var mean = sum / ((y1 - y0) * (x1 - x0));
+      var out = stretched[y3 * w + x3] > mean - C ? 255 : 0;
+      var o = (y3 * w + x3) * 4;
+      apx[o] = apx[o + 1] = apx[o + 2] = out; apx[o + 3] = 255;
+    }
+  }
+  actx.putImageData(adata, 0, 0);
+  /* 裁掉底部条码区的版本，作重试用 */
+  var cropCanvas = document.createElement("canvas");
+  cropCanvas.width = w; cropCanvas.height = Math.round(h * 0.74);
+  cropCanvas.getContext("2d").drawImage(grayCanvas, 0, 0);
+  return { gray:grayCanvas, adapt:adaptCanvas, crop:cropCanvas };
+}
+function applyParsedTicket(parsed, keepBets){
+  if (parsed.game !== state.game){
+    state.game = parsed.game;
+    state.myMain = []; state.mySpecial = []; state.showPicker = false;
+    state.compoundRandom = null; state.dantuoRandom = null;
+  }
+  var v = state.verify;
+  if (parsed.issue) v.issue = parsed.issue;
+  if (parsed.multConf > 0) v.multiplier = parsed.multiplier;
+  v.additional = !!parsed.additional;
+  if (!keepBets && parsed.bets.length){
+    v.bets = parsed.bets.map(function(b){
+      return { main:b.main.map(pad).join(" "), special:b.special.map(pad).join(" "),
+        dan:(b.dan || []).map(pad).join(" ") };
+    });
+  }
 }
 function recognizePhoto(file){
   var v = state.verify;
@@ -803,79 +1142,105 @@ function recognizePhoto(file){
   render();
   setOcrStatus("正在打开照片…第一次识别要下载识别包，可能要等十几秒，照片只在本机识别，不上传。");
   var img = new Image();
+  img.onerror = function(){
+    v.busy = false; render();
+    setOcrStatus("这张照片打不开，换一张试试，或者直接在下面手动填号码核对。", true);
+  };
   img.onload = function(){
-    try{
-      var maxSide = 2200, scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-      if (Math.max(img.width, img.height) < 1400) scale = 1400 / Math.max(img.width, img.height);
-      var canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      var ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      var px = data.data;
-      for (var i=0;i<px.length;i+=4){
-        var g = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
-        g = Math.max(0, Math.min(255, (g - 128) * 1.35 + 128));
-        px[i] = px[i+1] = px[i+2] = g;
-      }
-      ctx.putImageData(data, 0, 0);
-      loadOcrScript().then(function(){
-        return window.Tesseract.createWorker("chi_sim", 1, {
-          logger:function(m){
-            if (m.status === "recognizing text")
-              setOcrStatus("正在认彩票上的号码…"+Math.round((m.progress||0)*100)+"%");
-            else if (m.status && m.status.indexOf("loading") >= 0)
-              setOcrStatus("正在下载识别包…第一次慢一点，照片只在本机识别，不上传。");
-          }
-        });
-      }).then(function(worker){
-        return worker.recognize(canvas).then(function(res){
-          return worker.terminate().then(function(){ return res.data.text || ""; });
-        }, function(err){
-          return worker.terminate().then(function(){ throw err; });
-        });
-      }).then(function(text){
-        v.busy = false;
-        v.ocrText = text;
+    var variants;
+    try{ variants = makeOcrVariants(img); }
+    catch(e){
+      v.busy = false; render();
+      setOcrStatus("这张照片处理不了，换一张试试，或者直接在下面手动填号码核对。", true);
+      return;
+    }
+    var parses = [], rawTexts = [], passNo = 0;
+    function status(text){ setOcrStatus(text); }
+    function runPass(worker, canvas, psm, label, weight){
+      passNo++;
+      var myPass = passNo;
+      status("正在认彩票…第 " + myPass + " 遍（" + label + "），照片只在本机识别，不上传。");
+      return worker.setParameters({
+        tessedit_pageseg_mode:String(psm), preserve_interword_spaces:"1"
+      }).then(function(){
+        return worker.recognize(canvas);
+      }).then(function(res){
+        var text = (res && res.data && res.data.text) || "";
+        rawTexts.push("【第" + myPass + "遍 " + label + "】\n" + text.trim());
         var parsed = parseTicketText(text, state.game);
-        if (parsed.game !== state.game){
-          state.game = parsed.game;
-          state.myMain = []; state.mySpecial = []; state.showPicker = false;
-          state.compoundRandom = null; state.dantuoRandom = null;
-        }
-        if (parsed.issue) v.issue = parsed.issue;
-        v.multiplier = parsed.multiplier;
-        v.additional = parsed.additional;
-        if (parsed.bets.length){
-          v.bets = parsed.bets.map(function(b){
-            return { main:b.main.map(pad).join(" "), special:b.special.map(pad).join(" "),
-              dan:b.dan.map(pad).join(" ") };
-          });
-          render();
-          setOcrStatus("认出来了："+GAMES[state.game].name+
-            (parsed.issue ? "第 "+parsed.issue+" 期，" : "，")+
-            "共 "+parsed.bets.length+" 注。请对着彩票核对一遍下面的数字，认错的直接改，改完马上重新核对。");
-          showToast("识别完成", "认出 "+parsed.bets.length+" 注号码，请核对一遍再看结果。");
-        } else {
-          render();
-          setOcrStatus("这张照片没认出号码。可以把彩票放平、拍清楚一点再试，或者直接在下面手动填号码核对。", true);
-        }
-      }).catch(function(){
-        v.busy = false;
-        render();
-        setOcrStatus("识别没成功（可能是网络下载识别包失败）。照片没有上传，你可以直接在下面手动填号码，照样能核对中没中。", true);
+        parsed.weight = weight || 1;
+        parses.push(parsed);
+        return parsed;
       });
-    }catch(e){
+    }
+    function merged(){ return mergeParses(parses); }
+    function finish(){
+      v.busy = false;
+      v.ocrText = rawTexts.join("\n\n");
+      var m = merged();
+      if (m && m.bets.length){
+        applyParsedTicket(m, false);
+        render();
+        setOcrStatus("认出来了：" + GAMES[state.game].name +
+          (m.issue ? "第 " + m.issue + " 期，" : "，") +
+          "共 " + m.bets.length + " 注，认了 " + passNo + " 遍互相核对过。" +
+          "请对着彩票核对一遍下面的数字，认错的直接改，改完马上重新核对。");
+        showToast("识别完成", "认出 " + m.bets.length + " 注号码，请核对一遍再看结果。");
+      } else {
+        if (m) applyParsedTicket(m, true);
+        render();
+        setOcrStatus("这张照片没认出号码。可以把彩票放平、离近一点拍清楚再试，或者直接在下面手动填号码核对。", true);
+      }
+    }
+    loadOcrScript().then(function(){
+      status("正在准备识别…第一次要下载识别包，慢一点，照片不上传。");
+      return createOcrWorker("eng", function(pct){
+        status("正在认彩票上的号码…" + pct + "%");
+      });
+    }).then(function(engWorker){
+      return runPass(engWorker, variants.adapt, 6, "认号码", 2)
+        .then(function(p1){
+          if (p1.perfect) return null;
+          return runPass(engWorker, variants.gray, 6, "换个方式再认号码", 2);
+        })
+        .then(function(){
+          var m = merged();
+          if (m && m.bets.length){ /* 先把号码显示出来，再认期号倍数 */
+            applyParsedTicket(m, false); render();
+            status("号码认出来了，正在认期号和倍数…");
+          }
+          return engWorker.terminate();
+        })
+        .catch(function(err){
+          return engWorker.terminate().then(function(){ throw err; });
+        });
+    }).then(function(){
+      return createOcrWorker("chi_sim", function(pct){
+        status("正在认期号和倍数…" + pct + "%");
+      });
+    }).then(function(chiWorker){
+      return runPass(chiWorker, variants.gray, 6, "认期号倍数")
+        .then(function(){
+          var m = merged();
+          if (m && m.perfect && m.issueConf >= 2 && m.multConf >= 2) return null;
+          return runPass(chiWorker, variants.adapt, 6, "再核对一遍");
+        })
+        .then(function(){
+          var m = merged();
+          if (m && m.perfect) return null;
+          return runPass(chiWorker, variants.crop, 4, "裁掉条码再认");
+        })
+        .then(function(){ return chiWorker.terminate(); })
+        .catch(function(err){
+          return chiWorker.terminate().then(function(){ throw err; });
+        });
+    }).then(finish).catch(function(){
+      /* 英文包或中文包任一失败时，只要已有结果就先用已有结果 */
+      if (parses.length){ finish(); return; }
       v.busy = false;
       render();
-      setOcrStatus("这张照片打不开，换一张试试，或者直接在下面手动填号码核对。", true);
-    }
-  };
-  img.onerror = function(){
-    v.busy = false;
-    render();
-    setOcrStatus("这张照片打不开，换一张试试，或者直接在下面手动填号码核对。", true);
+      setOcrStatus("识别没成功（可能是网络下载识别包失败）。照片没有上传，你可以直接在下面手动填号码，照样能核对中没中。", true);
+    });
   };
   img.src = v.photoUrl;
 }
@@ -1201,7 +1566,7 @@ function verifyHtml(){
 
   h += '<section class="card" aria-label="拍照验奖"><h2 class="font-display">拍彩票，看看中没中</h2>'+
     '<p class="sub" style="line-height:1.65;margin:.5rem 0 0">先在上面选好玩法，再拍照或从相册选彩票照片。它会自动认期号、倍数'+
-    (state.game==="dlt" ? "、追加" : "")+'和每一注号码（复式、胆拖也能认）。照片只在本机识别，不上传、不保存。</p>'+
+    (state.game==="dlt" ? "、追加" : "")+'和每一注号码（复式、胆拖也能认），会认好几遍互相核对，认不准的会自己换个方式重认。照片只在本机识别，不上传、不保存。</p>'+
     '<div class="btns"><button class="btn btn-gold" data-action="verify-photo" '+(v.busy?"disabled":"")+'>'+
       (v.busy ? "正在识别…" : "拍照验奖")+'</button>'+
     '<button class="btn btn-primary" data-action="verify-album" '+(v.busy?"disabled":"")+'>从相册选照片</button></div>'+
