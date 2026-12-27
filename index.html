@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="大乐透、双色球下一期倒计时、5注推荐、号码本、走势和近100期开奖，微信里点开就能用，不用登录。" />
+<meta name="description" content="大乐透、双色球拍照验奖、打票截止提醒、下一期倒计时、5注推荐、号码本、走势和近100期开奖，微信里点开就能用，不用登录。" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="大乐透双色球工作台" />
-<meta property="og:description" content="点开就能用，不用登录：下一期倒计时、5注推荐、号码本、走势、往期开奖。" />
+<meta property="og:description" content="点开就能用，不用登录：拍照验奖、截止提醒、5注推荐、号码本、走势、往期开奖。" />
 <meta property="og:url" content="https://vicky1989520.github.io/lottery-workbench/" />
 <link rel="icon" href="data:," />
 <title>大乐透双色球工作台</title>
@@ -114,10 +114,10 @@ footer{margin-top:1.5rem;color:var(--dim);font-size:.85rem;line-height:1.7}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
   border-top:1px solid var(--border);
   padding:.35rem .5rem calc(.35rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-nav.tabs .inner{max-width:48rem;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .inner{max-width:48rem;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 nav.tabs button{border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;
   align-items:center;gap:.1rem;padding:.35rem 0;font-size:.8rem;font-weight:600;border-radius:1rem}
-nav.tabs button .ic{display:inline-flex;padding:.25rem 1.1rem;border-radius:9999px}
+nav.tabs button .ic{display:inline-flex;padding:.25rem .7rem;border-radius:9999px}
 nav.tabs button.active{color:var(--text)}
 nav.tabs button.active .ic{background:#14346b;color:#fff}
 .toast{position:fixed;left:1rem;right:1rem;z-index:50;max-width:30rem;margin:0 auto;
@@ -139,11 +139,51 @@ nav.tabs button.active .ic{background:#14346b;color:#fff}
 .wechat-link .url{color:var(--green);font-weight:700}
 .steps{margin:.9rem 0 0;padding-left:1.4rem;line-height:1.9;font-size:.98rem}
 .steps b{color:var(--green)}
-@media (max-width:420px){.hero .date{font-size:1.45rem}.hero .issue{font-size:1.7rem}}
+.urgent{margin-top:.25rem;margin-bottom:1rem;background:#b91c1c;color:#fff;border-radius:1.5rem;
+  padding:1rem 1.25rem;box-shadow:0 10px 24px rgba(185,28,28,.3);line-height:1.6}
+.urgent b{font-size:1.15rem}
+.gold-entry{display:block;width:100%;text-align:left;margin-top:1rem;border:0;border-radius:1.5rem;
+  padding:1.25rem;color:#231a02;background:linear-gradient(150deg,#f0d47a,#c9a227 65%);
+  box-shadow:0 10px 24px rgba(169,127,20,.35)}
+.gold-entry .gt{font-size:1.35rem;font-weight:800}
+.gold-entry .gd{margin-top:.3rem;font-size:.95rem;line-height:1.55;opacity:.85}
+.deadline-row{border:1px solid var(--border);background:var(--surface2);border-radius:1.1rem;
+  padding:1rem;margin-top:.8rem;line-height:1.65}
+.deadline-row.soon{border-color:rgba(217,43,43,.55);background:rgba(217,43,43,.07)}
+.deadline-row .big{font-size:1.15rem;font-weight:800}
+.chip-red{background:#d92b2b;color:#fff}
+.chip-green{background:var(--green);color:#fff}
+.chip-gray{background:var(--surface2);color:var(--dim);border:1px solid var(--border)}
+.field{margin-top:.9rem}
+.field label{display:block;font-weight:700;margin-bottom:.35rem}
+.field input{width:100%;font:inherit;font-size:1.05rem;padding:.7rem .9rem;border-radius:.9rem;
+  border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.field-row .field{margin-top:.9rem}
+.ticket-photo{display:block;max-width:100%;max-height:16rem;border-radius:1rem;margin-top:.9rem;
+  border:1px solid var(--border)}
+.ocr-status{margin-top:.9rem;background:var(--surface2);border-radius:1rem;padding:.85rem 1rem;
+  line-height:1.65;font-size:.95rem;white-space:pre-wrap}
+.ocr-status.err{background:rgba(217,43,43,.08);border:1px solid rgba(217,43,43,.4)}
+details.ocr-raw{margin-top:.8rem;color:var(--dim);font-size:.88rem;line-height:1.6}
+details.ocr-raw pre{white-space:pre-wrap;word-break:break-all;background:var(--surface2);
+  border-radius:.8rem;padding:.7rem}
+.verify-banner{border-radius:1.25rem;padding:1.1rem;margin-top:1rem;text-align:center;line-height:1.6}
+.verify-banner .vt{font-size:1.6rem;font-weight:800}
+.verify-banner.win{background:linear-gradient(150deg,#f0d47a,#c9a227);color:#231a02}
+.verify-banner.lose{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.verify-banner.wait{background:#14346b;color:#fff}
+.ball-miss{filter:grayscale(1);opacity:.4;box-shadow:none}
+.ball-hit{outline:3px solid #c9a227;outline-offset:2px}
+.entry-grid .entry:last-child{grid-column:1/-1}
+@media (max-width:420px){.hero .date{font-size:1.45rem}.hero .issue{font-size:1.7rem}
+  .field-row{grid-template-columns:1fr 1fr;gap:.5rem}}
 </style>
 </head>
 <body>
 <main id="app"></main>
+<input type="file" id="ticket-camera" accept="image/*" capture="environment" hidden aria-label="拍照上传彩票" />
+<input type="file" id="ticket-album" accept="image/*" hidden aria-label="从相册选择彩票照片" />
 <div id="toast-root"></div>
 <nav class="tabs" aria-label="底部分类导航"><div class="inner" id="tabbar"></div></nav>
 <script>
@@ -158,16 +198,17 @@ var IN_WECHAT = /MicroMessenger/i.test(navigator.userAgent || "");
 
 var GAMES = {
   dlt: { name:"超级大乐透", mainName:"前区", specialName:"后区", mainCount:5, mainMax:35,
-    specialCount:2, specialMax:12, drawDays:[1,3,6], drawTime:"21:25",
-    scheduleText:"每周一、三、六 21:25 开奖", rule:"前区 35 选 5 + 后区 12 选 2" },
+    specialCount:2, specialMax:12, drawDays:[1,3,6], drawTime:"21:25", cutoffTime:"21:00",
+    scheduleText:"每周一、三、六 21:00 截止打票，21:25 开奖", rule:"前区 35 选 5 + 后区 12 选 2" },
   ssq: { name:"双色球", mainName:"红球", specialName:"蓝球", mainCount:6, mainMax:33,
-    specialCount:1, specialMax:16, drawDays:[0,2,4], drawTime:"21:15",
-    scheduleText:"每周二、四、日 21:15 开奖", rule:"红球 33 选 6 + 蓝球 16 选 1" }
+    specialCount:1, specialMax:16, drawDays:[0,2,4], drawTime:"21:15", cutoffTime:"20:00",
+    scheduleText:"每周二、四、日 20:00 截止打票，21:15 开奖", rule:"红球 33 选 6 + 蓝球 16 选 1" }
 };
 var TABS = [
   { key:"home", label:"首页", title:"首页", desc:"日期、下一期和最新开奖" },
   { key:"recommend", label:"推荐", title:"推荐号码", desc:"当期 5 注，5 种选号思路" },
   { key:"notebook", label:"号码本", title:"我的号码本", desc:"一键复制五注、复式、胆拖和自选号码" },
+  { key:"verify", label:"验奖", title:"拍照验奖", desc:"拍彩票照片，自动认号码核对中没中" },
   { key:"trend", label:"走势", title:"走势分析", desc:"热号、冷号和遗漏情况" },
   { key:"history", label:"往期", title:"往期开奖", desc:"近 100 期开奖号码" }
 ];
@@ -237,6 +278,42 @@ function countdownText(at, now){
   var s = Math.floor(diff/1000), h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
   if (h >= 24) return Math.floor(h/24) + " 天 " + (h%24) + " 小时 " + pad(m) + " 分 " + pad(sec) + " 秒";
   return h + " 小时 " + pad(m) + " 分 " + pad(sec) + " 秒";
+}
+/* ---------- 打票截止 ---------- */
+function nextCutoff(game, now){
+  var cfg2 = GAMES[game], sh = shanghaiNow(now);
+  var t = cfg2.cutoffTime.split(":").map(Number);
+  for (var i=0;i<8;i++){
+    var day = addDays(sh.y,sh.m,sh.d,i);
+    if (cfg2.drawDays.indexOf(day.weekday)<0) continue;
+    var at = shEpoch(day.y,day.m,day.d,t[0],t[1]);
+    if (at > now.getTime()){ day.at = at; return day; }
+  }
+  var d7 = addDays(sh.y,sh.m,sh.d,7); d7.at = shEpoch(d7.y,d7.m,d7.d,t[0],t[1]); return d7;
+}
+/* 今天是开奖日且已过截止、还没开奖时返回今晚开奖信息，否则 null */
+function cutoffPassedToday(game, now){
+  var cfg2 = GAMES[game], sh = shanghaiNow(now);
+  if (cfg2.drawDays.indexOf(sh.weekday)<0) return null;
+  var ct = cfg2.cutoffTime.split(":").map(Number);
+  var dt = cfg2.drawTime.split(":").map(Number);
+  var cutoffAt = shEpoch(sh.y,sh.m,sh.d,ct[0],ct[1]);
+  var drawAt = shEpoch(sh.y,sh.m,sh.d,dt[0],dt[1]);
+  if (now.getTime() >= cutoffAt && now.getTime() < drawAt) return { cutoffAt:cutoffAt, drawAt:drawAt };
+  return null;
+}
+function dayLabel(day, now){
+  var sh = shanghaiNow(now);
+  var today = addDays(sh.y,sh.m,sh.d,0), tomorrow = addDays(sh.y,sh.m,sh.d,1);
+  if (day.y===today.y && day.m===today.m && day.d===today.d) return "今天";
+  if (day.y===tomorrow.y && day.m===tomorrow.m && day.d===tomorrow.d) return "明天";
+  return day.m+"月"+day.d+"日 "+WEEK[day.weekday];
+}
+function deadlineInfo(game, now){
+  var nc = nextCutoff(game, now);
+  var nd = nextDraw(game, now);
+  return { cutoff:nc, draw:nd, issue:upcomingIssue(game, nc),
+    msLeft:nc.at - now.getTime(), passedToday:cutoffPassedToday(game, now) };
 }
 
 /* ---------- 分析与推荐（与原工作台同一口径） ---------- */
@@ -354,8 +431,16 @@ var state = {
   myMain:[], mySpecial:[], showPicker:false,
   compoundOpt:0, compoundNonce:0, compoundRandom:null,
   dantuoOpt:0, dantuoNonce:0, dantuoRandom:null,
-  confirmDelete:false, historyAll:false, notice:""
+  confirmDelete:false, historyAll:false, notice:"",
+  reminderOn:false, reminded:{},
+  verify:null   /* {issue,multiplier,additional,bets:[{main,special,dan}],photoUrl,ocrStatus,ocrError,ocrText,busy} */
 };
+function freshVerify(game){
+  return { issue:drawsOf(game)[0][0], multiplier:1, additional:false,
+    bets:[{ main:"", special:"", dan:"" }],
+    photoUrl:"", ocrStatus:"", ocrError:false, ocrText:"", busy:false };
+}
+state.verify = freshVerify(state.game);
 var pickSeq = 0;
 function cfg(){ return GAMES[state.game]; }
 function issueOf(game){ return upcomingIssue(game, nextDraw(game, new Date())); }
@@ -444,9 +529,356 @@ function switchGame(g){
   state.myMain = []; state.mySpecial = []; state.showPicker = false;
   state.compoundRandom = null; state.dantuoRandom = null;
   state.confirmDelete = false; state.historyAll = false; state.notice = "";
+  if (state.verify && state.verify.photoUrl) URL.revokeObjectURL(state.verify.photoUrl);
+  state.verify = freshVerify(g);
   render();
 }
 function goTab(t){ state.tab = t; state.notice=""; render(); window.scrollTo(0,0); }
+
+/* ---------- 拍照验奖：奖级与核对 ---------- */
+/* 返回 {tier, amount} amount 为单注固定奖金；一、二等奖浮动 amount=null；没中返回 null。
+   大乐透按 2026 年新规七个奖级（第26014期起）：固定奖金随奖池是否达到8亿元分两档，
+   poolBefore 为该期开奖前奖池（上一期公布的奖池）。追加只参与一、二等奖浮动奖分配。 */
+function prizeFor(game, mainHit, specialHit, poolBefore){
+  var k = mainHit + "+" + specialHit;
+  if (game === "dlt"){
+    var high = poolBefore >= 800000000;
+    var amt = high ? {3:6666,4:380,5:200,6:18,7:7} : {3:5000,4:300,5:150,6:15,7:5};
+    var tier = { "5+2":1, "5+1":2, "5+0":3, "4+2":3, "4+1":4, "4+0":5, "3+2":5,
+      "3+1":6, "2+2":6, "3+0":7, "2+1":7, "1+2":7, "0+2":7 }[k];
+    if (!tier) return null;
+    return { tier:tier, amount:tier <= 2 ? null : amt[tier] };
+  }
+  if (k === "6+1") return { tier:1, amount:null };
+  if (k === "6+0") return { tier:2, amount:null };
+  if (k === "5+1") return { tier:3, amount:3000 };
+  if (k === "5+0" || k === "4+1") return { tier:4, amount:200 };
+  if (k === "4+0" || k === "3+1") return { tier:5, amount:10 };
+  if (specialHit === 1) return { tier:6, amount:5 };
+  return null;
+}
+var TIER_CN = ["","一","二","三","四","五","六","七","八","九"];
+function parseNums(text){
+  if (!text) return [];
+  return (String(text).match(/\d+/g) || []).map(function(s){ return parseInt(s,10); });
+}
+function combosOf(list, k){
+  var out = [];
+  (function rec(start, picked){
+    if (picked.length === k){ out.push(picked.slice()); return; }
+    for (var i=start;i<list.length;i++){ picked.push(list[i]); rec(i+1, picked); picked.pop(); }
+  })(0, []);
+  return out;
+}
+/* 校验一注填写，返回 {error} 或 {main,special,dan,mainCombos,specialCombos} */
+function checkBet(game, bet){
+  var c = GAMES[game];
+  var main = parseNums(bet.main), special = parseNums(bet.special), dan = parseNums(bet.dan);
+  function bad(list, max, name){
+    var seen = {};
+    for (var i=0;i<list.length;i++){
+      if (list[i] < 1 || list[i] > max) return name+"号码 "+pad(list[i])+" 超出 01–"+pad(max)+"，请改一下";
+      if (seen[list[i]]) return name+"号码 "+pad(list[i])+" 重复了，请改一下";
+      seen[list[i]] = 1;
+    }
+    return "";
+  }
+  var e = bad(main, c.mainMax, c.mainName) || bad(special, c.specialMax, c.specialName) ||
+          bad(dan, c.mainMax, "胆码");
+  if (e) return { error:e };
+  if (dan.length){
+    if (dan.length >= c.mainCount) return { error:"胆码最多 "+(c.mainCount-1)+" 个" };
+    var overlap = dan.filter(function(n){ return main.indexOf(n)>=0; });
+    if (overlap.length) return { error:"胆码和拖码不能重复："+overlap.map(pad).join(" ") };
+    if (main.length < c.mainCount - dan.length)
+      return { error:"拖码至少要 "+(c.mainCount-dan.length)+" 个（胆 "+dan.length+" 个）" };
+  } else if (main.length < c.mainCount){
+    return { error:c.mainName+"至少要 "+c.mainCount+" 个，现在填了 "+main.length+" 个" };
+  }
+  if (special.length < c.specialCount)
+    return { error:c.specialName+"至少要 "+c.specialCount+" 个，现在填了 "+special.length+" 个" };
+  var mainCombos = dan.length
+    ? combosOf(main, c.mainCount - dan.length).map(function(t){
+        return dan.concat(t).sort(function(a,b){return a-b;}); })
+    : combosOf(main, c.mainCount);
+  var specialCombos = combosOf(special, c.specialCount);
+  if (mainCombos.length * specialCombos.length > 20000)
+    return { error:"组合太多（"+(mainCombos.length*specialCombos.length)+" 注），请减少号码再核对" };
+  return { main:main, special:special, dan:dan,
+    mainCombos:mainCombos, specialCombos:specialCombos };
+}
+/* 对照某一期开奖核对整张票 */
+function evaluateTicket(game, v){
+  var issue = String(v.issue || "").trim();
+  var drawIdx = drawsOf(game).findIndex(function(d){ return d[0] === issue; });
+  var draw = drawIdx >= 0 ? drawsOf(game)[drawIdx] : null;
+  var poolBefore = draw
+    ? (drawsOf(game)[drawIdx+1] ? drawsOf(game)[drawIdx+1][4] : draw[4]) : 0;
+  var mult = Math.max(1, Math.min(999, parseInt(v.multiplier,10) || 1));
+  var bets = v.bets.map(function(bet, i){
+    var empty = !parseNums(bet.main).length && !parseNums(bet.special).length && !parseNums(bet.dan).length;
+    if (empty) return { index:i, empty:true };
+    var checked = checkBet(game, bet);
+    if (checked.error) return { index:i, error:checked.error };
+    var r = { index:i, checked:checked, totalCombos:checked.mainCombos.length*checked.specialCombos.length,
+      winCombos:0, fixed:0, floating:{}, bestTier:0, mainHit:0, specialHit:0 };
+    if (draw){
+      var winMain = draw[2], winSpecial = draw[3];
+      var allMain = checked.dan.concat(checked.main);
+      r.mainHit = allMain.filter(function(n){ return winMain.indexOf(n)>=0; }).length;
+      r.specialHit = checked.special.filter(function(n){ return winSpecial.indexOf(n)>=0; }).length;
+      checked.mainCombos.forEach(function(mc){
+        var mh = mc.filter(function(n){ return winMain.indexOf(n)>=0; }).length;
+        checked.specialCombos.forEach(function(sc){
+          var sh2 = sc.filter(function(n){ return winSpecial.indexOf(n)>=0; }).length;
+          var p = prizeFor(game, mh, sh2, poolBefore);
+          if (!p) return;
+          r.winCombos++;
+          if (!r.bestTier || p.tier < r.bestTier) r.bestTier = p.tier;
+          if (p.amount == null) r.floating[p.tier] = (r.floating[p.tier]||0) + 1;
+          else r.fixed += p.amount;
+        });
+      });
+    }
+    return r;
+  });
+  var filled = bets.filter(function(b){ return !b.empty; });
+  var errors = filled.filter(function(b){ return b.error; });
+  var totalFixed = filled.reduce(function(a,b){ return a + (b.fixed||0); }, 0) * mult;
+  var floating = {};
+  filled.forEach(function(b){
+    Object.keys(b.floating||{}).forEach(function(t){
+      floating[t] = (floating[t]||0) + b.floating[t]*mult; });
+  });
+  var winCombos = filled.reduce(function(a,b){ return a + (b.winCombos||0); }, 0) * mult;
+  var bestTier = filled.reduce(function(a,b){
+    return b.bestTier && (!a || b.bestTier < a) ? b.bestTier : a; }, 0);
+  return { issue:issue, draw:draw, mult:mult, bets:bets, filled:filled, errors:errors,
+    totalFixed:totalFixed, floating:floating, winCombos:winCombos, bestTier:bestTier,
+    hasFloating:Object.keys(floating).length > 0 };
+}
+function ticketStatus(game, ev){
+  /* 返回 {kind: empty|error|wait|unknown|win|lose, title, detail} */
+  var c = GAMES[game], latest = drawsOf(game)[0];
+  if (!ev.filled.length)
+    return { kind:"empty", title:"先拍彩票，或手动填号码",
+      detail:"拍照后自动认号码；认错了直接改下面的数字，就会重新核对。" };
+  if (ev.errors.length)
+    return { kind:"error", title:"号码还没填对",
+      detail:"第 "+(ev.errors[0].index+1)+" 注："+ev.errors[0].error };
+  if (!ev.issue)
+    return { kind:"error", title:"还没填期号", detail:"期号在彩票上，比如第 "+latest[0]+" 期，填 "+latest[0]+"。" };
+  if (!ev.draw){
+    var nextIss = issueOf(game);
+    if (ev.issue === nextIss || +ev.issue > +latest[0])
+      return { kind:"wait", title:"还没开奖",
+        detail:c.name+"第 "+ev.issue+" 期还没开（本页最新开奖是第 "+latest[0]+" 期，数据更新于 "+AS_OF+"）。开奖后再来验。" };
+    return { kind:"unknown", title:"这一期不在本页数据里",
+      detail:"本页只收了近 "+drawsOf(game).length+" 期（第 "+drawsOf(game)[drawsOf(game).length-1][0]+"–"+latest[0]+" 期），第 "+ev.issue+" 期核对不了，请以投注站为准。" };
+  }
+  if (ev.winCombos > 0){
+    var parts = [];
+    if (ev.hasFloating)
+      parts.push(Object.keys(ev.floating).sort().map(function(t){
+        return TIER_CN[t]+"等奖 "+ev.floating[t]+" 注（浮动奖金，以官方公告为准）"; }).join("，"));
+    if (ev.totalFixed > 0) parts.push("固定奖金约 ¥"+ev.totalFixed.toLocaleString("zh-CN"));
+    return { kind:"win", title:"中奖啦 · 最高"+TIER_CN[ev.bestTier]+"等奖",
+      detail:c.name+"第 "+ev.issue+" 期，共 "+ev.winCombos+" 注中奖。"+parts.join("；")+"。兑奖以彩票和投注站为准。" };
+  }
+  return { kind:"lose", title:"没中奖",
+    detail:c.name+"第 "+ev.issue+" 期开奖号已对照完，这张票没有中奖的注。下期再试试运气。" };
+}
+
+/* ---------- 拍照识别（本机 OCR，照片不上传） ---------- */
+function expandMergedToken(tok){
+  /* OCR 把几个号码粘成一串时按两位拆，如 0410232833 -> 04 10 23 28 33 */
+  if (tok.length < 4 || tok.length % 2 !== 0 || tok.length > 16) return null;
+  var out = [];
+  for (var i=0;i<tok.length;i+=2){
+    var n = parseInt(tok.slice(i,i+2),10);
+    if (n < 1 || n > 35) return null;
+    out.push(n);
+  }
+  return out;
+}
+function lineNumbers(line){
+  var toks = line.match(/\d+/g) || [], nums = [], bad = false;
+  toks.forEach(function(tok){
+    if (tok.length <= 2){ var n = parseInt(tok,10); if (n>=1 && n<=35) nums.push(n); }
+    else {
+      var ex = expandMergedToken(tok);
+      if (ex) nums = nums.concat(ex); else bad = true;
+    }
+  });
+  return { nums:nums, bad:bad };
+}
+function parseTicketText(text, fallbackGame){
+  var clean = String(text || "")
+    .replace(/[①②③④⑤⑥⑦⑧⑨⑩]/g, " ")
+    .replace(/(\d)[Oo](\d)/g, "$10$2").replace(/(\d)[Oo](\d)/g, "$10$2");
+  var game = /大乐透/.test(clean) ? "dlt" : /双色球/.test(clean) ? "ssq" : fallbackGame;
+  var c = GAMES[game];
+  var issueM = clean.match(/第\s*(\d{5})\s*期/) || clean.match(/(\d{5})\s*期/) ||
+               clean.match(/期号\D{0,4}(\d{5})/);
+  var multM = clean.match(/倍数\D{0,3}(\d{1,3})/) || clean.match(/(\d{1,3})\s*倍/);
+  var additional = game === "dlt" && /追加/.test(clean) && !/未追加|不追加|无追加/.test(clean);
+  var bets = [], pendingDan = null, pendingTuo = null;
+  clean.split(/\n+/).forEach(function(raw){
+    var line = raw.trim();
+    if (!line) return;
+    if (/金额|流水|日期|开奖|兑奖|销售|地址|电话|期号|投注站|合计|总计/.test(line)) return;
+    var isDan = /胆/.test(line), isTuo = /拖/.test(line);
+    var parts = line.split(/[+＋\-—–~]/);
+    if (parts.length >= 2 && !isDan && !isTuo){
+      var left = lineNumbers(parts[0]), right = lineNumbers(parts.slice(1).join(" "));
+      if (!left.bad && !right.bad &&
+          left.nums.length >= c.mainCount && right.nums.length >= c.specialCount &&
+          left.nums.length <= 20 && right.nums.length <= 16){
+        bets.push({ main:left.nums, special:right.nums, dan:[] });
+        return;
+      }
+    }
+    var ln = lineNumbers(line);
+    if (ln.bad || !ln.nums.length) return;
+    if (isDan){ pendingDan = ln.nums; return; }
+    if (isTuo){ pendingTuo = ln.nums; return; }
+    if (pendingDan && pendingTuo){
+      /* 胆拖票：胆码、拖码之后跟后区/蓝球一行 */
+      if (ln.nums.length >= c.specialCount && ln.nums.length <= c.specialCount + 4){
+        bets.push({ main:pendingTuo, special:ln.nums, dan:pendingDan });
+        pendingDan = null; pendingTuo = null;
+        return;
+      }
+    }
+    var total = c.mainCount + c.specialCount;
+    if (ln.nums.length >= total && ln.nums.length <= 24){
+      var special = ln.nums.slice(ln.nums.length - c.specialCount);
+      var main = ln.nums.slice(0, ln.nums.length - c.specialCount);
+      if (main.every(function(n){return n<=c.mainMax;}) &&
+          special.every(function(n){return n<=c.specialMax;}))
+        bets.push({ main:main, special:special, dan:[] });
+    }
+  });
+  var seen = {}, uniq = [];
+  bets.forEach(function(b){
+    var key = b.dan.join(",")+"|"+b.main.join(",")+"|"+b.special.join(",");
+    if (!seen[key]){ seen[key] = 1; uniq.push(b); }
+  });
+  return { game:game, issue:issueM ? issueM[1] : "",
+    multiplier:multM ? Math.max(1, parseInt(multM[1],10)||1) : 1,
+    additional:additional, bets:uniq.slice(0,10) };
+}
+var ocrScriptPromise = null;
+function loadOcrScript(){
+  if (window.Tesseract) return Promise.resolve();
+  if (ocrScriptPromise) return ocrScriptPromise;
+  var urls = [
+    "https://cdn.bootcdn.net/ajax/libs/tesseract.js/5.1.1/tesseract.min.js",
+    "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"
+  ];
+  ocrScriptPromise = new Promise(function(resolve, reject){
+    (function tryNext(i){
+      if (i >= urls.length){ ocrScriptPromise = null; reject(new Error("load")); return; }
+      var s = document.createElement("script");
+      s.src = urls[i];
+      s.onload = function(){ window.Tesseract ? resolve() : tryNext(i+1); };
+      s.onerror = function(){ tryNext(i+1); };
+      document.head.appendChild(s);
+    })(0);
+  });
+  return ocrScriptPromise;
+}
+function setOcrStatus(text, isError){
+  state.verify.ocrStatus = text; state.verify.ocrError = !!isError;
+  var el = document.getElementById("ocr-status");
+  if (el){ el.textContent = text; el.className = "ocr-status" + (isError ? " err" : ""); el.hidden = !text; }
+}
+function recognizePhoto(file){
+  var v = state.verify;
+  v.busy = true;
+  if (v.photoUrl) URL.revokeObjectURL(v.photoUrl);
+  v.photoUrl = URL.createObjectURL(file);
+  v.ocrText = "";
+  render();
+  setOcrStatus("正在打开照片…第一次识别要下载识别包，可能要等十几秒，照片只在本机识别，不上传。");
+  var img = new Image();
+  img.onload = function(){
+    try{
+      var maxSide = 2200, scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      if (Math.max(img.width, img.height) < 1400) scale = 1400 / Math.max(img.width, img.height);
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var px = data.data;
+      for (var i=0;i<px.length;i+=4){
+        var g = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
+        g = Math.max(0, Math.min(255, (g - 128) * 1.35 + 128));
+        px[i] = px[i+1] = px[i+2] = g;
+      }
+      ctx.putImageData(data, 0, 0);
+      loadOcrScript().then(function(){
+        return window.Tesseract.createWorker("chi_sim", 1, {
+          logger:function(m){
+            if (m.status === "recognizing text")
+              setOcrStatus("正在认彩票上的号码…"+Math.round((m.progress||0)*100)+"%");
+            else if (m.status && m.status.indexOf("loading") >= 0)
+              setOcrStatus("正在下载识别包…第一次慢一点，照片只在本机识别，不上传。");
+          }
+        });
+      }).then(function(worker){
+        return worker.recognize(canvas).then(function(res){
+          return worker.terminate().then(function(){ return res.data.text || ""; });
+        }, function(err){
+          return worker.terminate().then(function(){ throw err; });
+        });
+      }).then(function(text){
+        v.busy = false;
+        v.ocrText = text;
+        var parsed = parseTicketText(text, state.game);
+        if (parsed.game !== state.game){
+          state.game = parsed.game;
+          state.myMain = []; state.mySpecial = []; state.showPicker = false;
+          state.compoundRandom = null; state.dantuoRandom = null;
+        }
+        if (parsed.issue) v.issue = parsed.issue;
+        v.multiplier = parsed.multiplier;
+        v.additional = parsed.additional;
+        if (parsed.bets.length){
+          v.bets = parsed.bets.map(function(b){
+            return { main:b.main.map(pad).join(" "), special:b.special.map(pad).join(" "),
+              dan:b.dan.map(pad).join(" ") };
+          });
+          render();
+          setOcrStatus("认出来了："+GAMES[state.game].name+
+            (parsed.issue ? "第 "+parsed.issue+" 期，" : "，")+
+            "共 "+parsed.bets.length+" 注。请对着彩票核对一遍下面的数字，认错的直接改，改完马上重新核对。");
+          showToast("识别完成", "认出 "+parsed.bets.length+" 注号码，请核对一遍再看结果。");
+        } else {
+          render();
+          setOcrStatus("这张照片没认出号码。可以把彩票放平、拍清楚一点再试，或者直接在下面手动填号码核对。", true);
+        }
+      }).catch(function(){
+        v.busy = false;
+        render();
+        setOcrStatus("识别没成功（可能是网络下载识别包失败）。照片没有上传，你可以直接在下面手动填号码，照样能核对中没中。", true);
+      });
+    }catch(e){
+      v.busy = false;
+      render();
+      setOcrStatus("这张照片打不开，换一张试试，或者直接在下面手动填号码核对。", true);
+    }
+  };
+  img.onerror = function(){
+    v.busy = false;
+    render();
+    setOcrStatus("这张照片打不开，换一张试试，或者直接在下面手动填号码核对。", true);
+  };
+  img.src = v.photoUrl;
+}
 
 /* ---------- 页面片段 ---------- */
 function segHtml(){
@@ -463,6 +895,49 @@ function pageHeadHtml(){
 function noticeHtml(){
   return state.notice ? '<div class="notice">'+esc(state.notice)+'</div>' : "";
 }
+function urgentBannerHtml(now){
+  var msgs = [];
+  ["dlt","ssq"].forEach(function(g){
+    var info = deadlineInfo(g, now);
+    if (info.msLeft <= 60*60*1000)
+      msgs.push("<b>"+GAMES[g].name+"快截止了</b>：今晚 "+GAMES[g].cutoffTime+
+        " 截止打票，还剩 "+countdownText(info.cutoff.at, now)+"，想买抓紧。");
+    else if (info.passedToday)
+      msgs.push("<b>"+GAMES[g].name+"本期已截止</b>：今晚 "+GAMES[g].drawTime+" 开奖，下一期 "+
+        dayLabel(info.cutoff, now)+" "+GAMES[g].cutoffTime+" 截止。");
+  });
+  return msgs.length
+    ? '<section class="urgent" role="alert" aria-label="打票截止提醒">'+msgs.join("<br>")+'</section>'
+    : "";
+}
+function deadlineCardHtml(now){
+  var h = '<section class="card" aria-label="打票截止提醒"><div class="row">'+
+    '<h2 class="font-display">打票截止提醒</h2><span class="chip">别错过</span></div>'+
+    '<p class="sub" style="line-height:1.65;margin:.5rem 0 0">大乐透开奖日 <b>21:00</b> 截止、双色球开奖日 <b>20:00</b> 截止（北京时间，各网点可能提前，以网点公示为准）。</p>';
+  ["dlt","ssq"].forEach(function(g){
+    var info = deadlineInfo(g, now);
+    var soon = info.msLeft <= 60*60*1000;
+    var today = dayLabel(info.cutoff, now) === "今天";
+    h += '<div class="deadline-row'+(soon?" soon":"")+'">'+
+      '<div class="row"><span class="big">'+GAMES[g].name+' 第 '+info.issue+' 期</span>'+
+      (soon ? '<span class="chip chip-red">快截止了</span>'
+        : today ? '<span class="chip">今天截止</span>'
+        : info.passedToday ? '<span class="chip chip-gray">本期已截止</span>' : '')+'</div>'+
+      '<div style="margin-top:.35rem">'+dayLabel(info.cutoff, now)+' <b>'+GAMES[g].cutoffTime+
+      ' 截止打票</b> · '+dayLabel(info.cutoff, now)+' '+GAMES[g].drawTime+' 开奖</div>'+
+      '<div class="sub">离截止还剩 <b id="cutoff-'+g+'" style="color:'+(soon?"var(--red)":"var(--gold)")+'">'+
+      countdownText(info.cutoff.at, now)+'</b>'+
+      (info.passedToday ? ' · 本期今晚 '+GAMES[g].drawTime+' 开奖' : '')+'</div></div>';
+  });
+  h += '<div class="btns">'+
+    '<button class="btn '+(state.reminderOn?"btn-green":"btn-primary")+'" data-action="toggle-reminder">'+
+      (state.reminderOn ? "✓ 页面提醒已开（点此关闭）" : "开启截止提醒")+'</button>'+
+    '<button class="btn btn-gold" data-action="download-ics">生成日历提醒</button>'+
+    '<button class="btn" data-action="copy-deadline">复制截止时间</button></div>'+
+    '<p class="sub" style="line-height:1.65;margin:.7rem 0 0">开启后，这个页面开着时会在截止前 1 小时提醒你。想关掉页面也提醒，点「生成日历提醒」，把文件添加到手机日历，以后每周自动提醒。</p>'+
+    '</section>';
+  return h;
+}
 function homeHtml(){
   var now = new Date(), sh = shanghaiNow(now);
   var nd = nextDraw(state.game, now), iss = upcomingIssue(state.game, nd);
@@ -471,7 +946,8 @@ function homeHtml(){
   var rec = recommendations()[0];
   var sum = latest[2].reduce(function(a,b){return a+b;},0);
   var odd = latest[2].filter(function(n){return n%2===1;}).length;
-  var h = '<section class="hero" aria-label="实时日期与下一期开奖">'+
+  var h = urgentBannerHtml(now);
+  h += '<section class="hero" aria-label="实时日期与下一期开奖">'+
     '<div class="dim" style="font-size:.9rem">今天是</div>'+
     '<div class="date font-display">'+sh.y+'年'+sh.m+'月'+sh.d+'日 '+WEEK[sh.weekday]+'</div>'+
     '<div class="dim">北京时间 <span id="clock">'+pad(sh.hh)+':'+pad(sh.mm)+':'+pad(sh.ss)+'</span></div>'+
@@ -492,6 +968,12 @@ function homeHtml(){
         '<div class="gwhen">'+(today ? "今晚 "+GAMES[g].drawTime+" 开奖"
           : gnd.m+"月"+gnd.d+"日 "+WEEK[gnd.weekday]+" "+GAMES[g].drawTime+" 开奖")+'</div></button>';
     }).join("") + '</div>';
+
+  h += '<button class="gold-entry" data-action="verify-photo" aria-label="拍照上传彩票，看看中没中奖">'+
+    '<div class="gt">上传彩票，看看中没中奖</div>'+
+    '<div class="gd">拍一张彩票照片，自动认玩法、期号和每一注号码，马上告诉你中没中、中几等奖。认错能改，照片只在本机识别，不保存。</div></button>';
+
+  h += deadlineCardHtml(now);
 
   h += '<section class="card wechat-card" aria-label="收藏到微信">' +
     '<div class="row"><h2 class="font-display">收藏到微信</h2><span class="chip">下次一点就开</span></div>' +
@@ -690,6 +1172,123 @@ function notebookHtml(){
   h += '</section>';
   return h;
 }
+function verifyBallsHtml(game, checked, draw){
+  var c = GAMES[game];
+  var allMain = checked.dan.concat(checked.main).sort(function(a,b){return a-b;});
+  var size = 36, fs = Math.round(size*0.42);
+  var h = '<span class="balls">';
+  allMain.forEach(function(n){
+    var isDan = checked.dan.indexOf(n) >= 0;
+    var hit = draw && draw[2].indexOf(n) >= 0;
+    var cls = "ball " + (isDan ? "ball-dan" : "ball-red") +
+      (draw ? (hit ? " ball-hit" : " ball-miss") : "");
+    h += '<span class="'+cls+'" style="width:'+size+'px;height:'+size+'px;font-size:'+fs+'px"'+
+      (isDan ? ' title="胆码"' : '')+'>'+pad(n)+'</span>';
+  });
+  h += '<span class="plus">+</span>';
+  checked.special.slice().sort(function(a,b){return a-b;}).forEach(function(n){
+    var hit = draw && draw[3].indexOf(n) >= 0;
+    var cls = "ball ball-blue" + (draw ? (hit ? " ball-hit" : " ball-miss") : "");
+    h += '<span class="'+cls+'" style="width:'+size+'px;height:'+size+'px;font-size:'+fs+'px">'+pad(n)+'</span>';
+  });
+  return h + '</span>';
+}
+function verifyHtml(){
+  var v = state.verify, c = cfg();
+  var ev = evaluateTicket(state.game, v);
+  var st = ticketStatus(state.game, ev);
+  var h = pageHeadHtml();
+
+  h += '<section class="card" aria-label="拍照验奖"><h2 class="font-display">拍彩票，看看中没中</h2>'+
+    '<p class="sub" style="line-height:1.65;margin:.5rem 0 0">先在上面选好玩法，再拍照或从相册选彩票照片。它会自动认期号、倍数'+
+    (state.game==="dlt" ? "、追加" : "")+'和每一注号码（复式、胆拖也能认）。照片只在本机识别，不上传、不保存。</p>'+
+    '<div class="btns"><button class="btn btn-gold" data-action="verify-photo" '+(v.busy?"disabled":"")+'>'+
+      (v.busy ? "正在识别…" : "拍照验奖")+'</button>'+
+    '<button class="btn btn-primary" data-action="verify-album" '+(v.busy?"disabled":"")+'>从相册选照片</button></div>'+
+    (v.photoUrl ? '<img class="ticket-photo" src="'+v.photoUrl+'" alt="你上传的彩票照片" />' : '')+
+    '<div id="ocr-status" class="ocr-status'+(v.ocrError?" err":"")+'"'+(v.ocrStatus?"":" hidden")+'>'+
+      esc(v.ocrStatus)+'</div>'+
+    (v.ocrText ? '<details class="ocr-raw"><summary>看看识别到的原文</summary><pre>'+esc(v.ocrText)+'</pre></details>' : '')+
+    '</section>';
+
+  /* 票面信息，可改 */
+  h += '<section class="card" aria-label="核对票面信息"><h2 class="font-display">核对一下票面</h2>'+
+    '<p class="sub" style="line-height:1.65;margin:.5rem 0 0">认错的数字直接改，改完点「重新核对」。号码之间用空格分开；复式就把多选的号都填上，胆拖把胆码填到胆码格里。</p>'+
+    '<div class="field-row">'+
+    '<div class="field"><label for="v-issue">期号</label>'+
+    '<input id="v-issue" data-vfield="issue" inputmode="numeric" value="'+esc(v.issue)+'" placeholder="如 '+drawsOf(state.game)[0][0]+'" /></div>'+
+    '<div class="field"><label for="v-mult">倍数</label>'+
+    '<input id="v-mult" data-vfield="multiplier" inputmode="numeric" value="'+esc(v.multiplier)+'" placeholder="1" /></div>'+
+    '</div>'+
+    '<div class="btns"><button class="btn" data-action="verify-issue-latest">填最新开奖期 '+drawsOf(state.game)[0][0]+'</button>'+
+    '<button class="btn" data-action="verify-issue-next">填下一期 '+issueOf(state.game)+'</button>'+
+    (state.game==="dlt"
+      ? '<button class="btn '+(v.additional?"btn-gold":"")+'" data-action="verify-additional" aria-pressed="'+!!v.additional+'">'+
+        (v.additional ? "✓ 已追加" : "这张票追加了？点这里")+'</button>' : '')+
+    '</div>';
+
+  v.bets.forEach(function(bet, i){
+    var r = ev.bets[i];
+    h += '<div class="pick"><div class="row"><span class="ptitle">第 '+(i+1)+' 注</span>'+
+      (v.bets.length > 1
+        ? '<button class="btn btn-danger" data-action="verify-del-bet" data-i="'+i+'">删掉这注</button>' : '')+
+      '</div>'+
+      '<div class="field"><label for="v-main-'+i+'">'+c.mainName+'号码'+
+        (parseNums(bet.dan).length ? "（拖码）" : "")+'</label>'+
+      '<input id="v-main-'+i+'" data-vfield="main" data-i="'+i+'" inputmode="numeric" value="'+esc(bet.main)+
+        '" placeholder="如 '+(state.game==="dlt" ? "04 10 23 28 33" : "04 13 19 22 23 29")+'" /></div>'+
+      '<div class="field-row">'+
+      '<div class="field"><label for="v-special-'+i+'">'+c.specialName+'号码</label>'+
+      '<input id="v-special-'+i+'" data-vfield="special" data-i="'+i+'" inputmode="numeric" value="'+esc(bet.special)+
+        '" placeholder="如 '+(state.game==="dlt" ? "04 09" : "13")+'" /></div>'+
+      '<div class="field"><label for="v-dan-'+i+'">胆码（没有就空着）</label>'+
+      '<input id="v-dan-'+i+'" data-vfield="dan" data-i="'+i+'" inputmode="numeric" value="'+esc(bet.dan)+
+        '" placeholder="胆拖才填" /></div>'+
+      '</div>';
+    if (r && !r.empty && !r.error){
+      h += '<div style="margin-top:.9rem">'+verifyBallsHtml(state.game, r.checked, ev.draw)+'</div>';
+      if (ev.draw){
+        var line = "命中 "+r.mainHit+" 个"+c.mainName+" + "+r.specialHit+" 个"+c.specialName;
+        if (r.totalCombos > 1) line += "，共 "+r.totalCombos+" 注组合";
+        if (r.winCombos > 0){
+          line += "，其中 "+r.winCombos+" 注中奖，最高"+TIER_CN[r.bestTier]+"等奖";
+          var bits = [];
+          Object.keys(r.floating).sort().forEach(function(t){
+            bits.push(TIER_CN[t]+"等奖 "+r.floating[t]+" 注（浮动）"); });
+          if (r.fixed > 0) bits.push("固定奖金 ¥"+r.fixed.toLocaleString("zh-CN")+"（未乘倍数）");
+          if (bits.length) line += "；" + bits.join("，");
+        } else line += "，这注没中";
+        h += '<div class="sub" style="margin-top:.6rem;line-height:1.65">'+line+'。亮着的是命中的号码。</div>';
+      } else {
+        h += '<div class="sub" style="margin-top:.6rem">共 '+r.totalCombos+' 注组合，等开奖后核对。</div>';
+      }
+    } else if (r && r.error){
+      h += '<div class="sub" style="margin-top:.6rem;color:var(--red)">'+esc(r.error)+'</div>';
+    }
+    h += '</div>';
+  });
+
+  h += '<div class="btns"><button class="btn btn-primary" data-action="verify-check">重新核对</button>'+
+    '<button class="btn" data-action="verify-add-bet">再加一注</button>'+
+    '<button class="btn" data-action="verify-clear">清空重填</button>'+
+    (st.kind==="win" || st.kind==="lose"
+      ? '<button class="btn" data-action="verify-copy">复制验奖结果</button>' : '')+
+    '</div>'+noticeHtml()+'</section>';
+
+  /* 结果 */
+  var bannerCls = st.kind==="win" ? "win" : st.kind==="lose" ? "lose" : "wait";
+  h += '<section class="verify-banner '+bannerCls+'" role="status" aria-label="验奖结果">'+
+    '<div class="vt font-display">'+esc(st.title)+'</div>'+
+    '<div style="margin-top:.35rem">'+esc(st.detail)+'</div>'+
+    (ev.draw
+      ? '<div style="margin-top:.9rem"><div style="font-size:.9rem;opacity:.85">'+c.name+'第 '+ev.draw[0]+
+        ' 期开奖号（'+ev.draw[1]+'）</div><div style="margin-top:.5rem">'+
+        ballsHtml(ev.draw[2], ev.draw[3], 36)+'</div></div>' : '')+
+    (state.game==="dlt" && v.additional && st.kind==="win"
+      ? '<div style="margin-top:.6rem;font-size:.92rem">这张票是追加投注：一、二等奖浮动奖金另有追加奖金，固定奖不增加，以投注站兑奖为准。</div>' : '')+
+    '</section>';
+  return h;
+}
 function trendHtml(){
   var draws = drawsOf(state.game);
   var mainStats = analyze(state.game,false), specialStats = analyze(state.game,true);
@@ -757,6 +1356,7 @@ function historyHtml(){
 function footerHtml(){
   return '<footer><p>开奖数据来源：500彩票网数据图表，更新于 '+AS_OF+'（北京时间）。'+
     '号码请以中国体育彩票 / 中国福利彩票官方公告为准。</p>'+
+    '<p>拍照验奖只在本机识别照片，不上传、不保存；验奖结果和截止时间以官方公告、投注站公示为准，兑奖请带好彩票。</p>'+
     '<p>推荐按往期走势计算，开奖结果随机，仅供娱乐参考。理性购彩，量力而行，未满18周岁不得购买彩票。</p></footer>';
 }
 
@@ -765,6 +1365,7 @@ var ICONS = {
   home:'<path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/>',
   recommend:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
   notebook:'<path d="M6 3.5h12.5V21H6z"/><path d="M10 3.5v5l2.2-1.6L14.5 8.5v-5"/>',
+  verify:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.4"/>',
   trend:'<path d="M4 4v16h16"/><path d="M6.5 16.5 10 11l3.5 2.8L19 6.5"/>',
   history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>'
 };
@@ -779,6 +1380,7 @@ function render(){
   var body = state.tab==="home" ? homeHtml()
     : state.tab==="recommend" ? recommendHtml()
     : state.tab==="notebook" ? notebookHtml()
+    : state.tab==="verify" ? verifyHtml()
     : state.tab==="trend" ? trendHtml()
     : historyHtml();
   document.getElementById("app").innerHTML = body + footerHtml();
@@ -791,6 +1393,106 @@ function toggleIn(list, n, maxCount){
   else { showToast("选满了", "最多选 "+maxCount+" 个，先点掉一个再选。"); return; }
   render();
 }
+function syncVerifyInputs(){
+  document.querySelectorAll("[data-vfield]").forEach(function(el){
+    var f = el.getAttribute("data-vfield"), i = el.getAttribute("data-i");
+    if (i == null) state.verify[f] = el.value;
+    else if (state.verify.bets[+i]) state.verify.bets[+i][f] = el.value;
+  });
+}
+function fireReminder(game, info){
+  var title = GAMES[game].name+"快截止了";
+  var detail = "今晚 "+GAMES[game].cutoffTime+" 截止打票，还剩 "+
+    countdownText(info.cutoff.at, new Date())+"，想买抓紧。";
+  showToast(title, detail);
+  if (navigator.vibrate) navigator.vibrate([200,100,200]);
+  try{
+    if (window.Notification && Notification.permission === "granted")
+      new Notification(title, { body:detail });
+  }catch(e){}
+}
+function checkReminders(now){
+  if (!state.reminderOn) return;
+  ["dlt","ssq"].forEach(function(g){
+    var info = deadlineInfo(g, now);
+    var key = g+"-"+info.cutoff.at;
+    if (info.msLeft <= 60*60*1000 && info.msLeft > 0 && !state.reminded[key]){
+      state.reminded[key] = 1;
+      fireReminder(g, info);
+    }
+  });
+}
+function icsEscape(s){ return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+function downloadIcs(){
+  var now = new Date();
+  var lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//lottery-workbench//deadline//CN",
+    "CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  [["dlt","MO,WE,SA",20,"大乐透今晚21:00截止打票"],
+   ["ssq","TU,TH,SU",19,"双色球今晚20:00截止打票"]].forEach(function(cfg2){
+    var game = cfg2[0];
+    /* 提醒时刻 = 截止前1小时；找下一次提醒时刻作首次事件，之后每周重复 */
+    var sh = shanghaiNow(now), startAt = null;
+    for (var i=0;i<8 && startAt==null;i++){
+      var day = addDays(sh.y,sh.m,sh.d,i);
+      if (GAMES[game].drawDays.indexOf(day.weekday)<0) continue;
+      var at = shEpoch(day.y,day.m,day.d,cfg2[2],0);
+      if (at > now.getTime()) startAt = at;
+    }
+    function stamp(ms){
+      var d = new Date(ms);
+      return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+"T"+
+        pad(d.getUTCHours())+pad(d.getUTCMinutes())+"00Z";
+    }
+    lines.push("BEGIN:VEVENT",
+      "UID:"+game+"-cutoff-reminder@lottery-workbench",
+      "DTSTAMP:"+stamp(now.getTime()),
+      "DTSTART:"+stamp(startAt),
+      "DTEND:"+stamp(startAt + 15*60*1000),
+      "RRULE:FREQ=WEEKLY;BYDAY="+cfg2[1],
+      "SUMMARY:"+icsEscape(cfg2[3]),
+      "DESCRIPTION:"+icsEscape(GAMES[game].scheduleText+"。各网点可能提前，以网点公示为准。"),
+      "BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY",
+      "DESCRIPTION:"+icsEscape(cfg2[3]),"END:VALARM",
+      "END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  try{
+    var blob = new Blob([lines.join("\r\n")], { type:"text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "彩票截止提醒.ics";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    showToast("日历提醒文件已生成",
+      "打开下载的「彩票截止提醒.ics」添加到手机日历，以后大乐透周一三六20:00、双色球周二四日19:00自动提醒你。微信里打不开的话，用手机浏览器打开本页再点一次。");
+  }catch(e){
+    showToast("日历文件没生成成功", "可以先开页面提醒，页面开着时截止前1小时会提醒你。");
+  }
+}
+document.addEventListener("change", function(e){
+  var el = e.target;
+  if (el.id === "ticket-camera" || el.id === "ticket-album"){
+    var file = el.files && el.files[0];
+    el.value = "";
+    if (file){ if (state.tab !== "verify"){ state.tab = "verify"; } recognizePhoto(file); }
+    return;
+  }
+  if (el.getAttribute && el.getAttribute("data-vfield")){
+    syncVerifyInputs();
+    /* 别在手指正点下一个输入框时重画页面，会把那一下点掉；等离开输入框再刷新结果 */
+    clearTimeout(window.__verifyRenderTimer);
+    (function schedule(){
+      window.__verifyRenderTimer = setTimeout(function(){
+        var ae = document.activeElement;
+        if (ae && ae.getAttribute && ae.getAttribute("data-vfield")){ schedule(); return; }
+        if (state.tab === "verify") render();
+      }, 700);
+    })();
+  }
+});
+document.addEventListener("input", function(e){
+  if (e.target.getAttribute && e.target.getAttribute("data-vfield")) syncVerifyInputs();
+});
 document.addEventListener("click", function(e){
   var el = e.target.closest ? e.target.closest("[data-action]") : null;
   if (!el) return;
@@ -799,6 +1501,78 @@ document.addEventListener("click", function(e){
   if (a==="copy-wechat-link"){
     copyText(WECHAT_SHARE_TEXT, "链接已复制",
       "打开微信，发给文件传输助手，再长按那条消息点「收藏」就行。");
+  }
+  else if (a==="verify-photo"){
+    if (state.tab !== "verify") goTab("verify");
+    document.getElementById("ticket-camera").click();
+  }
+  else if (a==="verify-album") document.getElementById("ticket-album").click();
+  else if (a==="verify-check"){ syncVerifyInputs(); render(); }
+  else if (a==="verify-add-bet"){
+    syncVerifyInputs();
+    if (state.verify.bets.length < 10) state.verify.bets.push({ main:"", special:"", dan:"" });
+    render();
+  }
+  else if (a==="verify-del-bet"){
+    syncVerifyInputs();
+    state.verify.bets.splice(+el.getAttribute("data-i"), 1);
+    if (!state.verify.bets.length) state.verify.bets.push({ main:"", special:"", dan:"" });
+    render();
+  }
+  else if (a==="verify-clear"){
+    if (state.verify.photoUrl) URL.revokeObjectURL(state.verify.photoUrl);
+    state.verify = freshVerify(state.game);
+    render();
+  }
+  else if (a==="verify-issue-latest"){
+    syncVerifyInputs(); state.verify.issue = drawsOf(state.game)[0][0]; render();
+  }
+  else if (a==="verify-issue-next"){
+    syncVerifyInputs(); state.verify.issue = issueOf(state.game); render();
+  }
+  else if (a==="verify-additional"){
+    syncVerifyInputs(); state.verify.additional = !state.verify.additional; render();
+  }
+  else if (a==="verify-copy"){
+    syncVerifyInputs();
+    var ev = evaluateTicket(state.game, state.verify);
+    var st2 = ticketStatus(state.game, ev);
+    var lines = [cfg().name+"第"+ev.issue+"期验奖："+st2.title, st2.detail];
+    if (ev.draw) lines.push("开奖号："+ev.draw[2].map(pad).join(" ")+" + "+ev.draw[3].map(pad).join(" "));
+    ev.filled.forEach(function(b){
+      if (b.checked) lines.push("第"+(b.index+1)+"注："+
+        (b.checked.dan.length ? "胆 "+b.checked.dan.map(pad).join(" ")+" 拖 " : "")+
+        b.checked.main.map(pad).join(" ")+" + "+b.checked.special.map(pad).join(" "));
+    });
+    copyText(lines.join("\n"), "验奖结果已复制");
+    render();
+  }
+  else if (a==="toggle-reminder"){
+    state.reminderOn = !state.reminderOn;
+    render();
+    if (state.reminderOn){
+      if (window.Notification && Notification.permission === "default"){
+        try{ Notification.requestPermission(); }catch(e){}
+      }
+      var soonest = ["dlt","ssq"].map(function(g){ return deadlineInfo(g, new Date()); })
+        .sort(function(x,y){ return x.msLeft - y.msLeft; })[0];
+      showToast("截止提醒已开",
+        "页面开着时，截止前1小时提醒你。最近一次截止还剩 "+countdownText(soonest.cutoff.at, new Date())+
+        "。关掉页面也想收到提醒，就点「生成日历提醒」加到手机日历。");
+      checkReminders(new Date());
+    } else {
+      showToast("页面提醒已关", "截止卡还在首页，随时能看还剩多久。");
+    }
+  }
+  else if (a==="download-ics") downloadIcs();
+  else if (a==="copy-deadline"){
+    var now2 = new Date();
+    copyText(["打票截止时间（北京时间）",
+      "大乐透：周一、三、六 21:00 截止，21:25 开奖。下一期第"+deadlineInfo("dlt",now2).issue+"期，"+
+        dayLabel(deadlineInfo("dlt",now2).cutoff, now2)+" 21:00 截止",
+      "双色球：周二、四、日 20:00 截止，21:15 开奖。下一期第"+deadlineInfo("ssq",now2).issue+"期，"+
+        dayLabel(deadlineInfo("ssq",now2).cutoff, now2)+" 20:00 截止"].join("\n"),
+      "截止时间已复制");
   }
   else if (a==="tab") goTab(el.getAttribute("data-tab"));
   else if (a==="game") switchGame(el.getAttribute("data-game"));
@@ -936,8 +1710,16 @@ function tick(){
   if (clock) clock.textContent = pad(sh.hh)+":"+pad(sh.mm)+":"+pad(sh.ss);
   var cd = document.getElementById("countdown");
   if (cd) cd.textContent = countdownText(nextDraw(state.game, now).at, now);
-  var key = issueOf("dlt")+"-"+issueOf("ssq")+"-"+sh.y+sh.m+sh.d;
-  if (lastIssueKey && key !== lastIssueKey) render();
+  ["dlt","ssq"].forEach(function(g){
+    var el2 = document.getElementById("cutoff-"+g);
+    if (el2) el2.textContent = countdownText(nextCutoff(g, now).at, now);
+  });
+  checkReminders(now);
+  var key = issueOf("dlt")+"-"+issueOf("ssq")+"-"+sh.y+sh.m+sh.d+"-"+
+    nextCutoff("dlt",now).at+"-"+nextCutoff("ssq",now).at+"-"+
+    (cutoffPassedToday("dlt",now)?1:0)+(cutoffPassedToday("ssq",now)?1:0)+"-"+
+    (deadlineInfo("dlt",now).msLeft<=3600000?1:0)+(deadlineInfo("ssq",now).msLeft<=3600000?1:0);
+  if (lastIssueKey && key !== lastIssueKey && state.tab === "home") render();
   lastIssueKey = key;
 }
 render();
