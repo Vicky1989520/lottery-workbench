@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>大乐透双色球工作台</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#e9eef6; --surface:#fbfcfe; --surface2:#eef2f9; --text:#12233f; --dim:#5b6b82;
+  --border:#d5deeb; --accent:#14346b; --on-accent:#fff; --gold:#a97f14; --red:#d92b2b; --blue:#1d5fd6;
+  --navy:#0b1d3a; --green:#178a4c;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#081426; --surface:#10233f; --surface2:#0c1c33; --text:#eef3fb; --dim:#9db0c9;
+    --border:#22395c; --accent:#7fa8e8; --on-accent:#081426; --gold:#d9b44a; --navy:#0d2142; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;min-height:2.5rem;-webkit-tap-highlight-color:transparent}
+.font-display{font-family:"Noto Serif SC","Songti SC","STSong",serif}
+main{max-width:48rem;margin:0 auto;padding:.75rem 1rem 8.5rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1.5rem;
+  padding:1.25rem;box-shadow:0 1px 3px rgba(8,20,38,.06);margin-top:1rem}
+.card h2{margin:0;font-size:1.3rem}
+.sub{color:var(--dim);font-size:.85rem}
+.hero{background:linear-gradient(150deg,#10294f,#0b1d3a 60%);color:#fff;border-radius:1.5rem;
+  padding:1.25rem;box-shadow:0 10px 24px rgba(8,20,38,.25);margin-top:.25rem}
+.hero .dim{color:#b9cbe8}
+.hero .date{font-size:1.7rem;font-weight:700;line-height:1.25;margin:.15rem 0}
+.hero .issue{color:#e8c860;font-size:2rem;font-weight:800;text-align:center;margin:.1rem 0}
+.hero .center{text-align:center}
+.game-cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem}
+.game-card{text-align:left;border-radius:1.25rem;padding:1rem;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);width:100%}
+.game-card.active{background:#14346b;color:#fff;border-color:#14346b}
+.game-card .gname{font-size:1.25rem;font-weight:800}
+.game-card .grule{font-size:.85rem;opacity:.75;margin:.25rem 0 .6rem}
+.game-card .gnext{color:var(--gold);font-weight:800}
+.game-card.active .gnext{color:#e8c860}
+.game-card .gwhen{font-size:.9rem;opacity:.85;margin-top:.15rem}
+.ball{display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;
+  font-weight:800;font-variant-numeric:tabular-nums;color:#fff;flex:none;
+  box-shadow:inset -3px -4px 8px rgba(0,0,0,.28),inset 3px 4px 7px rgba(255,255,255,.45),0 2px 5px rgba(8,20,38,.25)}
+.ball-red{background:radial-gradient(circle at 32% 28%,#ff8a7a,#d92b2b 58%,#9c1414)}
+.ball-blue{background:radial-gradient(circle at 32% 28%,#8ab6ff,#1d5fd6 58%,#123f8f)}
+.ball-dan{background:radial-gradient(circle at 32% 28%,#ffe9a3,#c9a227 58%,#8a6d10);color:#231a02}
+.balls{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.plus{font-weight:700;color:var(--dim);margin:0 .1rem}
+@keyframes ballpop{from{transform:translateY(6px) scale(.85);opacity:0}to{transform:none;opacity:1}}
+.ball-pop{animation:ballpop .35s ease both}
+@media (prefers-reduced-motion:reduce){.ball-pop{animation:none}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.btn{border-radius:9999px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);padding:.45rem 1rem;font-weight:600;font-size:.95rem}
+.btn-primary{background:#14346b;color:#fff;border-color:#14346b}
+.btn-gold{background:#c9a227;color:#231a02;border-color:#c9a227}
+.btn-green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-danger{color:var(--red);border-color:rgba(217,43,43,.45)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btns{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+.chip{display:inline-block;border-radius:9999px;background:#c9a227;color:#231a02;
+  padding:.1rem .6rem;font-size:.78rem;font-weight:800;vertical-align:middle}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:9999px;
+  overflow:hidden;background:var(--surface);margin-top:.8rem}
+.seg button{border:0;background:transparent;color:var(--dim);font-weight:700;padding:.6rem}
+.seg button.active{background:#14346b;color:#fff}
+.page-head{margin-top:1rem}
+.page-head h1{margin:0;font-size:1.6rem}
+.pick{border:1px solid var(--border);background:var(--surface2);border-radius:1.1rem;
+  padding:1rem;margin-top:.8rem}
+.pick .ptitle{font-weight:800;font-size:1.05rem}
+.opt-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.opt{border-radius:9999px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);padding:.45rem .9rem;font-weight:600}
+.opt.active{background:#14346b;color:#fff;border-color:#14346b}
+.num-grid{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.num{width:2.6rem;height:2.6rem;border-radius:9999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font-weight:700;font-variant-numeric:tabular-nums;padding:0}
+.num.sel-red{background:radial-gradient(circle at 32% 28%,#ff8a7a,#d92b2b 58%,#9c1414);color:#fff;border-color:transparent}
+.num.sel-blue{background:radial-gradient(circle at 32% 28%,#8ab6ff,#1d5fd6 58%,#123f8f);color:#fff;border-color:transparent}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:1rem}
+.stat{background:var(--surface2);border-radius:1rem;padding:.8rem;text-align:center}
+.stat .v{font-size:1.3rem;font-weight:800}
+.stat .k{font-size:.78rem;color:var(--dim)}
+.freq-row{display:flex;align-items:center;gap:.5rem;margin-top:.35rem;font-size:.85rem}
+.freq-row .fn{width:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.freq-bar{flex:1;height:.7rem;background:var(--surface2);border-radius:9999px;overflow:hidden}
+.freq-fill{height:100%;background:linear-gradient(90deg,#e05545,#d92b2b);border-radius:9999px}
+.freq-fill.blue{background:linear-gradient(90deg,#5b93e8,#1d5fd6)}
+.hist-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
+  padding:.7rem 0;border-bottom:1px solid var(--border)}
+.hist-row:last-child{border-bottom:0}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem}
+.entry{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;
+  padding:1rem;color:var(--text);width:100%}
+.entry .et{font-weight:800;font-size:1.1rem}
+.entry .ed{color:var(--dim);font-size:.85rem;margin-top:.2rem}
+.notice{margin-top:.8rem;background:var(--surface2);border-radius:1rem;padding:.8rem 1rem;
+  font-size:.92rem;white-space:pre-wrap;word-break:break-all}
+.confirm{margin-top:.8rem;border:1px solid rgba(217,43,43,.4);background:rgba(217,43,43,.06);
+  border-radius:1rem;padding:1rem}
+footer{margin-top:1.5rem;color:var(--dim);font-size:.85rem;line-height:1.7}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:.35rem .5rem calc(.35rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+nav.tabs .inner{max-width:48rem;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;
+  align-items:center;gap:.1rem;padding:.35rem 0;font-size:.8rem;font-weight:600;border-radius:1rem}
+nav.tabs button .ic{display:inline-flex;padding:.25rem 1.1rem;border-radius:9999px}
+nav.tabs button.active{color:var(--text)}
+nav.tabs button.active .ic{background:#14346b;color:#fff}
+.toast{position:fixed;left:1rem;right:1rem;z-index:50;max-width:30rem;margin:0 auto;
+  bottom:calc(6.2rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#0b1d3a;color:#fff;border-radius:1.1rem;padding:1rem 1.1rem;
+  box-shadow:0 12px 30px rgba(8,20,38,.35)}
+@keyframes toastin{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.toast{animation:toastin .28s ease both}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+.toast .tt{font-weight:800;font-size:1.05rem}
+.toast .td{color:#c7d6ee;font-size:.9rem;margin-top:.25rem;line-height:1.55}
+.toast .btns{margin-top:.7rem}
+.toast .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.toast .btn-gold{background:#c9a227;color:#231a02;border-color:#c9a227}
+@media (max-width:420px){.hero .date{font-size:1.45rem}.hero .issue{font-size:1.7rem}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast-root"></div>
+<nav class="tabs" aria-label="底部分类导航"><div class="inner" id="tabbar"></div></nav>
+<script>
+"use strict";
+/* 开奖数据快照：2026-12-27 08:18（北京时间）取自 500彩票网数据图表，各近100期。
+   本页为单文件微信版：不用登录、不联网加载，朋友在微信里点开即可用。 */
+var DATA = {"dlt":[["26148","2026-12-26",[4,10,23,28,33],[4,9],721956905],["26147","2026-12-23",[2,17,18,23,32],[5,12],771672435],["26146","2026-12-21",[2,11,15,21,25],[2,12],754532411],["26145","2026-12-19",[13,16,17,25,29],[1,10],842749376],["26144","2026-12-16",[11,23,24,26,31],[6,12],791701462],["26143","2026-12-14",[1,4,21,25,28],[6,10],811445540],["26142","2026-12-12",[13,23,28,31,35],[3,9],786187552],["26141","2026-12-09",[1,2,6,18,34],[8,11],782482026],["26140","2026-12-07",[2,4,12,18,27],[5,12],725658375],["26139","2026-12-05",[3,13,17,29,32],[4,5],751321006],["26138","2026-12-02",[5,6,8,17,19],[6,8],720239183],["26137","2026-11-30",[1,6,10,17,26],[2,5],804357890],["26136","2026-11-28",[1,12,24,28,32],[1,8],811886693],["26135","2026-11-25",[1,8,20,24,33],[3,4],786351158],["26134","2026-11-23",[4,15,17,24,31],[6,9],758257386],["26133","2026-11-21",[10,11,25,30,32],[9,10],766933719],["26132","2026-11-18",[2,9,16,26,35],[6,11],754624606],["26131","2026-11-16",[2,11,18,19,29],[4,7],731584779],["26130","2026-11-14",[1,7,11,27,29],[2,6],743650197],["26129","2026-11-11",[2,12,14,17,33],[7,8],776493146],["26128","2026-11-09",[3,13,20,25,34],[9,12],758937073],["26127","2026-11-07",[5,6,17,18,27],[3,12],762911587],["26126","2026-11-04",[5,11,17,25,34],[4,6],750154899],["26125","2026-11-02",[12,13,23,25,29],[7,10],764828748],["26124","2026-10-31",[12,14,18,22,27],[1,9],750797514],["26123","2026-10-28",[13,18,19,20,28],[9,11],731643950],["26122","2026-10-26",[2,14,21,22,24],[2,12],773998832],["26121","2026-10-24",[6,8,19,24,25],[1,8],804119354],["26120","2026-10-21",[1,6,10,15,32],[3,4],825893884],["26119","2026-10-19",[3,6,20,24,32],[4,7],824436635],["26118","2026-10-17",[2,9,21,26,32],[6,12],796723787],["26117","2026-10-14",[4,13,19,29,31],[2,12],746384997],["26116","2026-10-12",[9,18,22,25,35],[1,10],780428328],["26115","2026-10-10",[12,20,32,33,35],[6,7],733972024],["26114","2026-10-07",[8,12,15,29,30],[9,12],747810334],["26113","2026-10-05",[2,4,6,10,11],[1,10],733622134],["26112","2026-09-30",[1,3,5,10,22],[3,9],798649741],["26111","2026-09-28",[10,11,17,26,29],[1,3],819506211],["26110","2026-09-26",[3,24,25,26,35],[7,9],853999858],["26109","2026-09-23",[12,14,16,27,34],[4,8],875294743],["26108","2026-09-21",[1,5,7,21,35],[1,4],845758402],["26107","2026-09-19",[2,5,7,14,22],[4,10],831053727],["26106","2026-09-16",[14,17,21,25,28],[4,6],826970067],["26105","2026-09-14",[10,14,30,33,34],[9,12],797986462],["26104","2026-09-12",[1,6,14,15,26],[8,9],768328091],["26103","2026-09-09",[3,16,17,32,35],[2,12],763164025],["26102","2026-09-07",[1,3,7,27,28],[6,7],725321799],["26101","2026-09-05",[9,11,18,26,33],[9,11],692723357],["26100","2026-09-02",[2,6,11,15,31],[7,8],728785802],["26099","2026-08-31",[2,17,20,29,33],[8,9],728556728],["26098","2026-08-29",[7,9,18,19,21],[2,9],706544164],["26097","2026-08-26",[3,10,12,20,25],[1,9],762988476],["26096","2026-08-24",[8,9,10,11,25],[4,12],760346716],["26095","2026-08-22",[4,6,8,10,14],[4,5],801693150],["26094","2026-08-19",[5,14,15,17,33],[1,7],795085879],["26093","2026-08-17",[8,10,22,26,29],[3,10],772986653],["26092","2026-08-15",[12,16,19,29,33],[7,9],822403232],["26091","2026-08-12",[3,4,7,12,32],[1,2],835359282],["26090","2026-08-10",[9,14,17,19,24],[2,9],825721619],["26089","2026-08-08",[3,7,12,14,26],[5,11],817996545],["26088","2026-08-05",[3,9,11,24,27],[5,11],792266898],["26087","2026-08-03",[5,10,16,24,27],[4,10],768406559],["26086","2026-08-01",[10,11,18,22,35],[6,12],813207390],["26085","2026-07-29",[3,4,14,28,31],[5,7],804161465],["26084","2026-07-27",[13,25,30,32,33],[4,5],770490758],["26083","2026-07-25",[14,15,16,23,26],[7,9],772867560],["26082","2026-07-22",[16,26,27,28,34],[2,6],807119056],["26081","2026-07-20",[8,16,18,24,34],[9,12],784468404],["26080","2026-07-18",[5,10,15,21,23],[7,8],765513154],["26079","2026-07-15",[6,8,23,26,27],[5,12],794651243],["26078","2026-07-13",[2,13,20,25,32],[8,11],818797138],["26077","2026-07-11",[4,14,19,24,27],[6,7],797164073],["26076","2026-07-08",[15,20,27,28,35],[2,11],804904837],["26075","2026-07-06",[1,6,16,18,26],[4,10],814593834],["26074","2026-07-04",[1,4,10,23,25],[1,12],818314177],["26073","2026-07-01",[4,10,22,23,33],[2,12],798037522],["26072","2026-06-29",[1,13,26,29,30],[9,11],820383228],["26071","2026-06-27",[5,13,22,26,32],[2,3],844492277],["26070","2026-06-24",[4,5,15,21,32],[2,11],814894462],["26069","2026-06-22",[12,19,21,24,29],[3,10],757966458],["26068","2026-06-20",[3,11,12,21,22],[6,10],802145381],["26067","2026-06-17",[6,16,18,19,28],[7,11],791339917],["26066","2026-06-15",[10,13,19,21,30],[4,5],817519005],["26065","2026-06-13",[4,11,12,13,25],[4,8],802840285],["26064","2026-06-10",[3,13,15,17,21],[2,7],787631261],["26063","2026-06-08",[3,15,20,29,31],[1,12],762261292],["26062","2026-06-06",[7,15,20,24,29],[4,10],738675961],["26061","2026-06-03",[10,12,26,31,35],[2,12],807705564],["26060","2026-06-01",[22,28,30,31,34],[1,5],769160539],["26059","2026-05-30",[6,13,17,19,26],[7,8],818749861],["26058","2026-05-27",[7,12,13,18,34],[1,5],786536914],["26057","2026-05-25",[23,25,26,27,34],[4,10],801147297],["26056","2026-05-23",[6,7,18,21,30],[1,5],767589410],["26055","2026-05-20",[9,10,20,33,35],[4,11],757078646],["26054","2026-05-18",[2,6,14,22,24],[8,11],718927618],["26053","2026-05-16",[2,9,14,20,31],[5,9],738749152],["26052","2026-05-13",[2,3,20,28,33],[2,12],782179260],["26051","2026-05-11",[13,18,28,32,33],[2,11],799348751],["26050","2026-05-09",[6,10,14,23,33],[8,10],812279269],["26049","2026-05-06",[1,6,14,15,17],[2,3],786081563]],"ssq":[["26148","2026-12-24",[4,13,19,22,23,29],[13],1360152636],["26147","2026-12-22",[9,10,17,19,29,33],[12],1341215901],["26146","2026-12-20",[2,11,13,15,25,31],[14],1336836809],["26145","2026-12-17",[4,9,10,14,22,32],[10],1283325030],["26144","2026-12-15",[10,13,27,30,31,32],[8],1316200893],["26143","2026-12-13",[7,15,17,21,27,30],[14],1264834671],["26142","2026-12-10",[1,3,5,15,21,22],[8],1236129561],["26141","2026-12-08",[10,15,20,28,32,33],[1],1210339542],["26140","2026-12-06",[1,6,7,10,12,18],[2],1202681238],["26139","2026-12-03",[2,8,15,16,23,32],[3],1174551972],["26138","2026-12-01",[2,14,19,21,24,27],[10],1208159416],["26137","2026-11-29",[2,7,9,12,18,29],[12],1162269780],["26136","2026-11-26",[9,11,22,27,30,33],[5],1164322060],["26135","2026-11-24",[2,10,16,22,26,30],[8],1148231435],["26134","2026-11-22",[4,5,10,17,21,32],[8],1154982023],["26133","2026-11-19",[7,10,11,14,21,26],[13],1180114197],["26132","2026-11-17",[5,9,13,17,18,21],[11],1215899380],["26131","2026-11-15",[1,10,19,26,31,33],[15],1214985444],["26130","2026-11-12",[1,2,6,16,20,28],[2],1157243790],["26129","2026-11-10",[3,9,16,20,25,30],[5],1134076885],["26128","2026-11-08",[5,6,10,25,27,30],[11],1174385127],["26127","2026-11-05",[13,14,19,25,29,32],[12],1129731594],["26126","2026-11-03",[9,10,13,22,29,32],[12],1074322050],["26125","2026-11-01",[4,6,10,15,26,27],[11],1044117721],["26124","2026-10-29",[3,11,17,22,23,29],[9],1075698427],["26123","2026-10-27",[4,5,20,21,26,30],[12],1079246630],["26122","2026-10-25",[1,2,4,17,19,30],[9],1056837777],["26121","2026-10-22",[2,7,20,24,26,30],[2],1056741122],["26120","2026-10-20",[13,14,16,18,20,31],[3],1035363275],["26119","2026-10-18",[12,22,23,25,27,30],[4],1025112736],["26118","2026-10-15",[5,21,22,23,28,31],[14],958655708],["26117","2026-10-13",[4,11,14,22,26,27],[4],931629281],["26116","2026-10-11",[10,19,24,27,28,33],[12],936031217],["26115","2026-10-08",[4,13,14,18,22,24],[3],909402631],["26114","2026-10-06",[7,18,23,24,29,31],[10],941868611],["26113","2026-09-29",[3,4,20,24,29,30],[11],973407364],["26112","2026-09-27",[1,4,11,12,17,29],[11],972650894],["26111","2026-09-24",[6,7,14,22,31,32],[5],966038984],["26110","2026-09-22",[2,5,16,19,26,32],[14],930967826],["26109","2026-09-20",[9,12,15,26,30,33],[6],936353465],["26108","2026-09-17",[6,11,13,14,20,28],[16],917243647],["26107","2026-09-15",[1,5,9,17,24,33],[4],858528126],["26106","2026-09-13",[6,11,13,14,22,30],[14],856497196],["26105","2026-09-10",[2,4,13,14,15,30],[8],833007469],["26104","2026-09-08",[11,12,13,19,20,31],[3],798557035],["26103","2026-09-06",[4,11,20,27,28,30],[15],805259723],["26102","2026-09-03",[3,4,10,13,16,25],[9],782244968],["26101","2026-09-01",[5,6,8,9,24,25],[12],766096090],["26100","2026-08-30",[3,4,9,13,22,31],[4],743395010],["26099","2026-08-27",[1,12,14,18,30,31],[2],776452438],["26098","2026-08-25",[8,16,18,22,25,26],[7],711169786],["26097","2026-08-23",[5,16,24,26,29,30],[2],710238057],["26096","2026-08-20",[1,4,16,22,26,31],[4],654135395],["26095","2026-08-18",[4,6,14,21,22,33],[16],628888733],["26094","2026-08-16",[6,13,15,17,24,25],[1],616242219],["26093","2026-08-13",[5,8,15,20,21,24],[9],566415284],["26092","2026-08-11",[9,11,12,25,30,33],[11],571623532],["26091","2026-08-09",[2,13,14,16,20,24],[5],583235682],["26090","2026-08-06",[2,4,15,23,25,27],[3],545331466],["26089","2026-08-04",[5,18,23,24,27,33],[3],489539135],["26088","2026-08-02",[6,7,11,18,22,33],[5],442158322],["26087","2026-07-30",[4,6,10,18,23,31],[11],473791046],["26086","2026-07-28",[2,5,14,25,30,32],[5],463257269],["26085","2026-07-26",[6,9,13,17,24,28],[15],450096595],["26084","2026-07-23",[1,5,6,10,12,16],[5],480566551],["26083","2026-07-21",[7,14,15,23,28,33],[3],480802779],["26082","2026-07-19",[5,7,10,14,21,28],[4],409487566],["26081","2026-07-16",[6,10,12,15,24,27],[12],401606257],["26080","2026-07-14",[4,5,11,19,27,32],[1],384218118],["26079","2026-07-12",[1,11,17,22,24,29],[4],367458887],["26078","2026-07-09",[7,11,14,16,27,28],[6],285632700],["26077","2026-07-07",[1,4,5,14,18,25],[4],320076738],["26076","2026-07-05",[1,3,19,20,24,25],[7],292048181],["26075","2026-07-02",[8,12,18,21,24,30],[1],283183968],["26074","2026-06-30",[2,23,24,26,28,32],[4],308183968],["26073","2026-06-28",[9,10,13,16,19,21],[8],328183968],["26072","2026-06-25",[7,8,12,15,17,21],[1],378183968],["26071","2026-06-23",[3,8,19,25,31,33],[5],398183968],["26070","2026-06-21",[3,6,8,14,26,27],[8],438183968],["26069","2026-06-18",[12,14,16,17,18,32],[8],493183968],["26068","2026-06-16",[3,5,16,18,29,32],[4],588469423],["26067","2026-06-14",[4,19,27,29,30,32],[13],658469423],["26066","2026-06-11",[5,11,21,23,24,29],[16],671837950],["26065","2026-06-09",[7,8,16,24,30,32],[2],706837950],["26064","2026-06-07",[1,9,15,18,29,33],[15],741837950],["26063","2026-06-04",[2,8,25,28,30,31],[2],816837950],["26062","2026-06-02",[2,4,7,14,28,29],[9],909990283],["26061","2026-05-31",[1,4,5,15,23,28],[7],1009990273],["26060","2026-05-28",[7,9,10,16,22,27],[11],1049990273],["26059","2026-05-26",[8,16,26,28,29,30],[15],1139990273],["26058","2026-05-24",[1,4,7,21,29,30],[1],1154771516],["26057","2026-05-21",[1,10,22,24,28,30],[7],1199771516],["26056","2026-05-19",[10,19,21,22,31,33],[5],1229771516],["26055","2026-05-17",[4,11,24,25,32,33],[13],1237107160],["26054","2026-05-14",[13,20,25,29,30,33],[2],1251883761],["26053","2026-05-12",[1,2,3,8,13,14],[2],1276883761],["26052","2026-05-10",[1,3,11,22,26,31],[11],1306883761],["26051","2026-05-07",[9,14,15,16,29,30],[10],1400262206],["26050","2026-05-05",[6,9,25,27,28,30],[3],1470262206],["26049","2026-05-03",[3,4,14,15,18,20],[2],1490262206]]};
+var AS_OF = "2026-12-27 08:18";
+
+var GAMES = {
+  dlt: { name:"超级大乐透", mainName:"前区", specialName:"后区", mainCount:5, mainMax:35,
+    specialCount:2, specialMax:12, drawDays:[1,3,6], drawTime:"21:25",
+    scheduleText:"每周一、三、六 21:25 开奖", rule:"前区 35 选 5 + 后区 12 选 2" },
+  ssq: { name:"双色球", mainName:"红球", specialName:"蓝球", mainCount:6, mainMax:33,
+    specialCount:1, specialMax:16, drawDays:[0,2,4], drawTime:"21:15",
+    scheduleText:"每周二、四、日 21:15 开奖", rule:"红球 33 选 6 + 蓝球 16 选 1" }
+};
+var TABS = [
+  { key:"home", label:"首页", title:"首页", desc:"日期、下一期和最新开奖" },
+  { key:"recommend", label:"推荐", title:"推荐号码", desc:"当期 5 注，5 种选号思路" },
+  { key:"notebook", label:"号码本", title:"我的号码本", desc:"一键复制五注、复式、胆拖和自选号码" },
+  { key:"trend", label:"走势", title:"走势分析", desc:"热号、冷号和遗漏情况" },
+  { key:"history", label:"往期", title:"往期开奖", desc:"近 100 期开奖号码" }
+];
+var STRATEGIES = [
+  { key:"hot", title:"热号均衡", desc:"偏重近100期与近10期都活跃的号码" },
+  { key:"cold", title:"冷号回补", desc:"偏重近期出现较少的号码，博回补" },
+  { key:"omission", title:"遗漏优先", desc:"偏重久未开出的号码" },
+  { key:"zone", title:"区间均衡", desc:"小、中、大三个区间搭配选号" },
+  { key:"inspire", title:"灵感机选", desc:"均衡奇偶与和值的随机一注" }
+];
+var COMPOUND_OPTIONS = {
+  dlt:[{main:6,special:2},{main:7,special:2},{main:8,special:2},{main:6,special:3},{main:7,special:3}],
+  ssq:[{main:7,special:1},{main:8,special:1},{main:9,special:1},{main:7,special:2},{main:8,special:2}]
+};
+var DANTUO_OPTIONS = {
+  dlt:[{dan:2,tuo:5},{dan:3,tuo:4},{dan:3,tuo:5},{dan:2,tuo:6}],
+  ssq:[{dan:3,tuo:5},{dan:4,tuo:4},{dan:2,tuo:6},{dan:3,tuo:6}]
+};
+function pad(n){ return String(n).padStart(2,"0"); }
+var WEEK = ["周日","周一","周二","周三","周四","周五","周六"];
+
+/* draws: [期号, 日期, 主区[], 特别区[], 奖池]，按期号倒序 */
+function drawsOf(game){ return DATA[game]; }
+
+/* ---------- 北京时间 ---------- */
+function shanghaiNow(now){
+  var parts = new Intl.DateTimeFormat("en-US",{ timeZone:"Asia/Shanghai",
+    year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",
+    second:"numeric",hour12:false,weekday:"short" }).formatToParts(now);
+  var get = function(t){ var p = parts.find(function(x){return x.type===t;}); return p ? p.value : ""; };
+  var wd = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+  return { y:+get("year"), m:+get("month"), d:+get("day"),
+    hh:(+get("hour"))%24, mm:+get("minute"), ss:+get("second"), weekday:wd[get("weekday")]||0 };
+}
+function shEpoch(y,m,d,hh,mm){ return Date.UTC(y,m-1,d,hh-8,mm); }
+function addDays(y,m,d,n){
+  var t = new Date(Date.UTC(y,m-1,d+n));
+  return { y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate(), weekday:t.getUTCDay() };
+}
+function nextDraw(game, now){
+  var cfg = GAMES[game], sh = shanghaiNow(now);
+  var t = cfg.drawTime.split(":").map(Number);
+  for (var i=0;i<8;i++){
+    var day = addDays(sh.y,sh.m,sh.d,i);
+    if (cfg.drawDays.indexOf(day.weekday)<0) continue;
+    var at = shEpoch(day.y,day.m,day.d,t[0],t[1]);
+    if (at > now.getTime()){ day.at = at; return day; }
+  }
+  var d7 = addDays(sh.y,sh.m,sh.d,7); d7.at = shEpoch(d7.y,d7.m,d7.d,t[0],t[1]); return d7;
+}
+function upcomingIssue(game, next){
+  var latest = drawsOf(game)[0]; if (!latest) return "—";
+  var cfg = GAMES[game];
+  var p = latest[1].split("-").map(Number);
+  var count=0, countNextYear=0;
+  for (var i=1;i<=400;i++){
+    var day = addDays(p[0],p[1],p[2],i);
+    if (cfg.drawDays.indexOf(day.weekday)>=0){ count++; if (day.y===next.y) countNextYear++; }
+    if (day.y===next.y && day.m===next.m && day.d===next.d) break;
+    if (i===400) return String(+latest[0]+1);
+  }
+  if (next.y > p[0]) return String(next.y).slice(2) + String(Math.max(countNextYear,1)).padStart(3,"0");
+  return String(+latest[0] + Math.max(count,1));
+}
+function countdownText(at, now){
+  var diff = Math.max(0, at - now.getTime());
+  var s = Math.floor(diff/1000), h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
+  if (h >= 24) return Math.floor(h/24) + " 天 " + (h%24) + " 小时 " + pad(m) + " 分 " + pad(sec) + " 秒";
+  return h + " 小时 " + pad(m) + " 分 " + pad(sec) + " 秒";
+}
+
+/* ---------- 分析与推荐（与原工作台同一口径） ---------- */
+function analyze(game, special){
+  var cfg = GAMES[game], max = special ? cfg.specialMax : cfg.mainMax, idx = special ? 3 : 2;
+  var stats = [];
+  for (var i=0;i<max;i++) stats.push({ n:i+1, freq:0, recent:0, omission:drawsOf(game).length });
+  drawsOf(game).forEach(function(draw, di){
+    draw[idx].forEach(function(n){
+      var s = stats[n-1]; if (!s) return;
+      s.freq++; if (di<10) s.recent++; if (di<s.omission) s.omission = di;
+    });
+  });
+  return stats;
+}
+function hashSeed(text){
+  var h = 2166136261;
+  for (var i=0;i<text.length;i++){ h ^= text.charCodeAt(i); h = Math.imul(h,16777619); }
+  return h >>> 0;
+}
+function mulberry32(seed){
+  var a = seed;
+  return function(){
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    var t = Math.imul(a ^ (a>>>15), 1|a);
+    t = (t + Math.imul(t ^ (t>>>7), 61|t)) ^ t;
+    return ((t ^ (t>>>14)) >>> 0) / 4294967296;
+  };
+}
+function weightedPick(stats, count, weight, rand){
+  var pool = stats.map(function(s){ return { n:s.n, w:Math.max(weight(s),0.01) }; });
+  var chosen = [];
+  while (chosen.length < count && pool.length){
+    var total = pool.reduce(function(a,p){return a+p.w;},0);
+    var r = rand()*total, idx = 0;
+    for (var i=0;i<pool.length;i++){ r -= pool[i].w; if (r<=0){ idx=i; break; } }
+    chosen.push(pool.splice(idx,1)[0].n);
+  }
+  return chosen.sort(function(a,b){return a-b;});
+}
+var weightMix = function(s){ return 1 + s.freq*0.35 + Math.min(s.omission,20)*0.12; };
+var weightHot = function(s){ return Math.pow(s.freq+1,1.6) + s.recent*6; };
+function recommend(game, issue, strategy, nonce){
+  var cfg = GAMES[game];
+  var mainStats = analyze(game,false), specialStats = analyze(game,true);
+  var rand = mulberry32(hashSeed(game+"-"+issue+"-"+strategy+"-"+nonce));
+  var maxFreq = Math.max.apply(null, mainStats.map(function(s){return s.freq;}).concat([1]));
+  var main;
+  if (strategy==="hot"){
+    main = weightedPick(mainStats, cfg.mainCount, weightHot, rand);
+  } else if (strategy==="cold"){
+    main = weightedPick(mainStats, cfg.mainCount, function(s){
+      return Math.pow(maxFreq-s.freq+2,1.7) + Math.min(s.omission,25); }, rand);
+  } else if (strategy==="omission"){
+    main = weightedPick(mainStats, cfg.mainCount, function(s){
+      return Math.pow(Math.min(s.omission,40)+2,1.8); }, rand);
+  } else if (strategy==="zone"){
+    var third = Math.ceil(cfg.mainMax/3);
+    var zones = [
+      mainStats.filter(function(s){return s.n<=third;}),
+      mainStats.filter(function(s){return s.n>third && s.n<=third*2;}),
+      mainStats.filter(function(s){return s.n>third*2;})
+    ];
+    var quotas = cfg.mainCount===5 ? [2,2,1] : [2,2,2];
+    if (cfg.mainCount===5){ quotas = [2,2,2]; quotas[Math.floor(rand()*3)] = 1; }
+    main = zones.reduce(function(acc,zone,i){
+      return acc.concat(weightedPick(zone, quotas[i], weightMix, rand)); },[])
+      .sort(function(a,b){return a-b;});
+  } else {
+    var uniform = function(){ return 1; };
+    main = weightedPick(mainStats, cfg.mainCount, uniform, rand);
+    for (var tries=0; tries<60; tries++){
+      var odd = main.filter(function(n){return n%2===1;}).length;
+      var sum = main.reduce(function(a,b){return a+b;},0);
+      var mid = (cfg.mainMax+1)/2;
+      if (odd>=2 && odd<=cfg.mainCount-2 &&
+          sum>=cfg.mainCount*mid*0.72 && sum<=cfg.mainCount*mid*1.28) break;
+      main = weightedPick(mainStats, cfg.mainCount, uniform, rand);
+    }
+  }
+  var sw = strategy==="hot"
+    ? function(s){ return Math.pow(s.freq+1,1.5) + s.recent*5; }
+    : (strategy==="cold"||strategy==="omission")
+      ? function(s){ return Math.pow(Math.min(s.omission,30)+2,1.6); }
+      : weightMix;
+  return { main:main, special:weightedPick(specialStats, cfg.specialCount, sw, rand) };
+}
+function combination(n,k){
+  if (k<0||k>n) return 0;
+  var r=1; for (var i=1;i<=k;i++) r = r*(n-k+i)/i;
+  return Math.round(r);
+}
+function compoundBets(game,opt){
+  return combination(opt.main,GAMES[game].mainCount)*combination(opt.special,GAMES[game].specialCount);
+}
+function dantuoBets(game,opt){
+  return combination(opt.tuo, GAMES[game].mainCount-opt.dan);
+}
+function randomNumbers(max,count,exclude){
+  var pool=[];
+  for (var i=1;i<=max;i++) if (!exclude || exclude.indexOf(i)<0) pool.push(i);
+  for (var j=pool.length-1;j>0;j--){
+    var k=Math.floor(Math.random()*(j+1)), tmp=pool[j]; pool[j]=pool[k]; pool[k]=tmp;
+  }
+  return pool.slice(0,count).sort(function(a,b){return a-b;});
+}
+function fmtPool(yuan){ return yuan ? (yuan/100000000).toFixed(2)+" 亿元" : "—"; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- 状态（号码本从空开始，本次打开期间保存） ---------- */
+var state = {
+  game:"dlt", tab:"home",
+  nonces:{},                 // 推荐换一注计数
+  picks:[],                  // {id,game,issue,main,special,label}
+  myMain:[], mySpecial:[], showPicker:false,
+  compoundOpt:0, compoundNonce:0, compoundRandom:null,
+  dantuoOpt:0, dantuoNonce:0, dantuoRandom:null,
+  confirmDelete:false, historyAll:false, notice:""
+};
+var pickSeq = 0;
+function cfg(){ return GAMES[state.game]; }
+function issueOf(game){ return upcomingIssue(game, nextDraw(game, new Date())); }
+function recommendations(){
+  var iss = issueOf(state.game);
+  return STRATEGIES.map(function(st){
+    var nonce = state.nonces[state.game+"-"+st.key] || 0;
+    var rec = recommend(state.game, iss, st.key, nonce);
+    return { key:st.key, title:st.title, desc:st.desc, main:rec.main, special:rec.special };
+  });
+}
+function ballsHtml(main, special, size, dan){
+  size = size || 38;
+  var fs = Math.round(size*0.42);
+  var h = '<span class="balls">';
+  main.forEach(function(n,i){
+    var cls = (dan && dan.indexOf(n)>=0) ? "ball-dan" : "ball-red";
+    h += '<span class="ball '+cls+' ball-pop" style="width:'+size+'px;height:'+size+'px;font-size:'+fs+'px;animation-delay:'+(i*60)+'ms">'+pad(n)+'</span>';
+  });
+  h += '<span class="plus">+</span>';
+  special.forEach(function(n,i){
+    h += '<span class="ball ball-blue ball-pop" style="width:'+size+'px;height:'+size+'px;font-size:'+fs+'px;animation-delay:'+((main.length+i)*60)+'ms">'+pad(n)+'</span>';
+  });
+  return h + '</span>';
+}
+function pickText(main, special){
+  return cfg().name+" 第"+issueOf(state.game)+"期 "+main.map(pad).join(" ")+" + "+special.map(pad).join(" ");
+}
+function isSaved(main, special){
+  var iss = issueOf(state.game);
+  var mk = main.slice().sort(function(a,b){return a-b;}).join(",");
+  var sk = special.slice().sort(function(a,b){return a-b;}).join(",");
+  return state.picks.some(function(p){
+    return p.game===state.game && p.issue===iss &&
+      p.main.join(",")===mk && p.special.join(",")===sk;
+  });
+}
+var toastTimer = null;
+function showToast(title, detail, withGo){
+  var root = document.getElementById("toast-root");
+  root.innerHTML = '<div class="toast" role="status"><div class="tt">'+esc(title)+'</div>'+
+    '<div class="td">'+esc(detail)+'</div><div class="btns">'+
+    (withGo ? '<button class="btn btn-gold" data-action="go-notebook">去号码本看看</button>' : '')+
+    '<button class="btn" data-action="close-toast">知道了</button></div></div>';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ root.innerHTML=""; }, 6000);
+}
+function copyText(text, title, detail){
+  function done(ok){
+    if (ok){ showToast(title || "已复制", detail || "可以粘贴到微信、备忘录里了。"); }
+    else {
+      state.notice = text + "（长按可手动复制）";
+      showToast("没复制成功", "号码已经显示在页面下方，长按可以手动复制。");
+      render();
+    }
+  }
+  function fallback(){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta); done(ok);
+    }catch(e){ done(false); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true);}, fallback);
+  } else fallback();
+}
+function savePick(main, special, label){
+  var iss = issueOf(state.game);
+  if (isSaved(main, special)){
+    showToast("✓ 已在号码本里", cfg().name+"第"+iss+"期这注已经存过了，不用重复存。", true);
+    return;
+  }
+  state.picks.unshift({ id:++pickSeq, game:state.game, issue:iss,
+    main:main.slice().sort(function(a,b){return a-b;}),
+    special:special.slice().sort(function(a,b){return a-b;}), label:label });
+  showToast("✓ 已存入号码本",
+    cfg().name+"第"+iss+"期："+main.map(pad).join(" ")+" + "+special.map(pad).join(" ")+"。", true);
+  render();
+}
+function switchGame(g){
+  if (state.game === g) return;
+  state.game = g;
+  state.myMain = []; state.mySpecial = []; state.showPicker = false;
+  state.compoundRandom = null; state.dantuoRandom = null;
+  state.confirmDelete = false; state.historyAll = false; state.notice = "";
+  render();
+}
+function goTab(t){ state.tab = t; state.notice=""; render(); window.scrollTo(0,0); }
+
+/* ---------- 页面片段 ---------- */
+function segHtml(){
+  return '<div class="seg" role="tablist" aria-label="选择玩法">'+
+    ["dlt","ssq"].map(function(g){
+      return '<button data-action="game" data-game="'+g+'" class="'+(state.game===g?"active":"")+'" aria-label="看'+GAMES[g].name+'">'+GAMES[g].name+'</button>';
+    }).join("") + '</div>';
+}
+function pageHeadHtml(){
+  var t = TABS.find(function(x){return x.key===state.tab;});
+  return '<section class="page-head"><h1 class="font-display">'+t.title+'</h1>'+
+    '<div class="sub" style="margin-top:.2rem">'+t.desc+'</div>'+segHtml()+'</section>';
+}
+function noticeHtml(){
+  return state.notice ? '<div class="notice">'+esc(state.notice)+'</div>' : "";
+}
+function homeHtml(){
+  var now = new Date(), sh = shanghaiNow(now);
+  var nd = nextDraw(state.game, now), iss = upcomingIssue(state.game, nd);
+  var isToday = nd.y===sh.y && nd.m===sh.m && nd.d===sh.d;
+  var latest = drawsOf(state.game)[0];
+  var rec = recommendations()[0];
+  var sum = latest[2].reduce(function(a,b){return a+b;},0);
+  var odd = latest[2].filter(function(n){return n%2===1;}).length;
+  var h = '<section class="hero" aria-label="实时日期与下一期开奖">'+
+    '<div class="dim" style="font-size:.9rem">今天是</div>'+
+    '<div class="date font-display">'+sh.y+'年'+sh.m+'月'+sh.d+'日 '+WEEK[sh.weekday]+'</div>'+
+    '<div class="dim">北京时间 <span id="clock">'+pad(sh.hh)+':'+pad(sh.mm)+':'+pad(sh.ss)+'</span></div>'+
+    '<div class="center" style="margin-top:1rem"><div class="dim">'+cfg().name+'下一期</div>'+
+    '<div class="issue font-display">第 '+iss+' 期</div>'+
+    '<div>'+(isToday ? "今晚" : nd.m+"月"+nd.d+"日 "+WEEK[nd.weekday])+' '+cfg().drawTime+' 开奖</div>'+
+    '<div style="margin-top:.3rem">倒计时 <span id="countdown">'+countdownText(nd.at, now)+'</span></div></div>'+
+    '<div class="dim" style="margin-top:1rem;font-size:.9rem;line-height:1.6">'+cfg().scheduleText+
+    ' · 推荐号码按第 '+iss+' 期生成，同一期打开结果一致</div></section>';
+
+  h += '<div class="game-cards" role="tablist" aria-label="选择玩法">'+
+    ["dlt","ssq"].map(function(g){
+      var gnd = nextDraw(g, now), giss = upcomingIssue(g, gnd);
+      var today = gnd.y===sh.y && gnd.m===sh.m && gnd.d===sh.d;
+      return '<button class="game-card'+(state.game===g?" active":"")+'" data-action="game" data-game="'+g+'" aria-label="看'+GAMES[g].name+'，下一期第'+giss+'期">'+
+        '<div class="gname">'+GAMES[g].name+'</div><div class="grule">'+GAMES[g].rule+'</div>'+
+        '<div class="gnext">下一期 第 '+giss+' 期</div>'+
+        '<div class="gwhen">'+(today ? "今晚 "+GAMES[g].drawTime+" 开奖"
+          : gnd.m+"月"+gnd.d+"日 "+WEEK[gnd.weekday]+" "+GAMES[g].drawTime+" 开奖")+'</div></button>';
+    }).join("") + '</div>';
+
+  h += '<div class="row" style="margin-top:1rem"><span class="sub">开奖数据更新于 '+AS_OF+'（北京时间）</span></div>';
+
+  h += '<section class="card" aria-label="最新一期开奖"><div class="row">'+
+    '<h2 class="font-display">最新开奖 · 第 '+latest[0]+' 期</h2><span class="sub">'+latest[1]+'</span></div>'+
+    '<div style="margin-top:1rem">'+ballsHtml(latest[2], latest[3], 38)+'</div>'+
+    '<div style="margin-top:.9rem" class="sub">奖池 <b style="color:var(--gold)">'+fmtPool(latest[4])+'</b>'+
+    ' · 和值 '+sum+' · 奇偶 '+odd+':'+(latest[2].length-odd)+'</div></section>';
+
+  h += '<section class="card" aria-label="本期推荐预览"><div class="row">'+
+    '<h2 class="font-display">第 '+iss+' 期推荐</h2><span class="sub">一共 5 注，先看第 1 注</span></div>'+
+    '<div style="margin-top:1rem"><span class="chip">第1注</span> <b>'+rec.title+'</b>'+
+    '<div style="margin-top:.7rem">'+ballsHtml(rec.main, rec.special, 36)+'</div></div>'+
+    '<div class="btns"><button class="btn btn-primary" data-action="tab" data-tab="recommend">看全部 5 注推荐</button>'+
+    '<button class="btn" data-action="tab" data-tab="notebook">去号码本</button></div></section>';
+
+  h += '<section class="entry-grid" aria-label="分类入口">'+
+    TABS.slice(1).map(function(t){
+      return '<button class="entry" data-action="tab" data-tab="'+t.key+'" aria-label="打开'+t.title+'">'+
+        '<div class="et">'+t.title+'</div><div class="ed">'+t.desc+'</div></button>';
+    }).join("") + '</section>';
+  return h;
+}
+function recommendHtml(){
+  var iss = issueOf(state.game);
+  var h = pageHeadHtml();
+  h += '<section class="card" aria-label="当期推荐号码"><div class="row">'+
+    '<h2 class="font-display">'+cfg().name+' 第 '+iss+' 期</h2><span class="sub">5 注 · 5 种思路</span></div>'+
+    '<p class="sub" style="line-height:1.6">按近 100 期真实开奖的热号、冷号、遗漏算出来。开奖是随机的，推荐仅供娱乐参考。</p>';
+  recommendations().forEach(function(rec, i){
+    var saved = isSaved(rec.main, rec.special);
+    h += '<div class="pick"><div class="row"><span><span class="chip">第'+(i+1)+'注</span> '+
+      '<span class="ptitle">'+rec.title+'</span></span></div>'+
+      '<div class="sub" style="margin:.35rem 0 .7rem">'+rec.desc+'</div>'+
+      ballsHtml(rec.main, rec.special, 36)+
+      '<div class="btns">'+
+      '<button class="btn '+(saved?"btn-green":"btn-primary")+'" data-action="save-rec" data-i="'+i+'">'+
+        (saved ? "✓ 已存入号码本" : "存入号码本")+'</button>'+
+      '<button class="btn" data-action="copy-rec" data-i="'+i+'">复制</button>'+
+      '<button class="btn" data-action="change-rec" data-i="'+i+'">换一注</button>'+
+      '</div></div>';
+  });
+  h += noticeHtml() + '</section>';
+  return h;
+}
+function compoundCurrent(){
+  var opt = COMPOUND_OPTIONS[state.game][state.compoundOpt];
+  if (state.compoundRandom) return state.compoundRandom;
+  var rand = mulberry32(hashSeed(state.game+"-"+issueOf(state.game)+"-compound-"+
+    opt.main+"+"+opt.special+"-"+state.compoundNonce));
+  return {
+    main: weightedPick(analyze(state.game,false), opt.main, weightMix, rand),
+    special: weightedPick(analyze(state.game,true), opt.special, weightMix, rand)
+  };
+}
+function dantuoCurrent(){
+  var opt = DANTUO_OPTIONS[state.game][state.dantuoOpt];
+  if (state.dantuoRandom) return state.dantuoRandom;
+  var rand = mulberry32(hashSeed(state.game+"-"+issueOf(state.game)+"-dantuo-"+
+    opt.dan+"-"+opt.tuo+"-"+state.dantuoNonce));
+  var mainStats = analyze(state.game,false);
+  var dan = weightedPick(mainStats, opt.dan, weightHot, rand);
+  var rest = mainStats.filter(function(s){ return dan.indexOf(s.n)<0; });
+  return {
+    dan: dan,
+    tuo: weightedPick(rest, opt.tuo, weightMix, rand),
+    special: weightedPick(analyze(state.game,true), cfg().specialCount, weightMix, rand)
+  };
+}
+function notebookHtml(){
+  var iss = issueOf(state.game);
+  var picks = state.picks.filter(function(p){ return p.game===state.game; });
+  var h = pageHeadHtml();
+
+  /* 一键复制五注 */
+  h += '<section class="card" aria-label="一键复制五注号码"><h2 class="font-display">一键复制五注</h2>'+
+    '<p class="sub" style="line-height:1.6">把'+cfg().name+'第 '+iss+' 期五注推荐一次复制好，粘贴到微信就能发给朋友。</p>'+
+    '<div class="btns"><button class="btn btn-primary" data-action="copy-five">一键复制五注号码</button>'+
+    '<button class="btn" data-action="tab" data-tab="recommend">先看看五注</button></div>'+noticeHtml()+'</section>';
+
+  /* 自选 + 一键随机 */
+  var mainStats = analyze(state.game,false), specialStats = analyze(state.game,true);
+  var ready = state.myMain.length===cfg().mainCount && state.mySpecial.length===cfg().specialCount;
+  h += '<section class="card" aria-label="自选号码"><h2 class="font-display">自选号码</h2>'+
+    '<p class="sub" style="line-height:1.6">自己点选，或者一键随机。'+cfg().mainName+'选 '+cfg().mainCount+
+    ' 个，'+cfg().specialName+'选 '+cfg().specialCount+' 个。</p>'+
+    '<div class="btns"><button class="btn btn-gold" data-action="random-fill">一键随机选号</button>'+
+    '<button class="btn btn-primary" data-action="random-save">随机并存入</button>'+
+    '<button class="btn" data-action="toggle-picker">'+(state.showPicker?"收起选号盘":"自己点选")+'</button></div>';
+  if (state.showPicker || state.myMain.length || state.mySpecial.length){
+    h += '<div style="margin-top:1rem"><b>'+cfg().mainName+'</b> <span class="sub">已选 '+state.myMain.length+'/'+cfg().mainCount+'</span>'+
+      '<div class="num-grid">'+mainStats.map(function(s){
+        var sel = state.myMain.indexOf(s.n)>=0;
+        return '<button class="num'+(sel?" sel-red":"")+'" data-action="toggle-main" data-n="'+s.n+'" aria-label="'+cfg().mainName+' '+pad(s.n)+'，近100期出现'+s.freq+'次">'+pad(s.n)+'</button>';
+      }).join("")+'</div></div>';
+    h += '<div style="margin-top:1rem"><b>'+cfg().specialName+'</b> <span class="sub">已选 '+state.mySpecial.length+'/'+cfg().specialCount+'</span>'+
+      '<div class="num-grid">'+specialStats.map(function(s){
+        var sel = state.mySpecial.indexOf(s.n)>=0;
+        return '<button class="num'+(sel?" sel-blue":"")+'" data-action="toggle-special" data-n="'+s.n+'" aria-label="'+cfg().specialName+' '+pad(s.n)+'，近100期出现'+s.freq+'次">'+pad(s.n)+'</button>';
+      }).join("")+'</div></div>';
+    if (state.myMain.length || state.mySpecial.length){
+      h += '<div style="margin-top:1rem">'+ballsHtml(state.myMain, state.mySpecial, 36)+'</div>';
+    }
+    h += '<div class="btns"><button class="btn btn-primary" data-action="save-mine" '+(ready?"":"disabled")+'>保存这注自选</button>'+
+      '<button class="btn" data-action="clear-mine">清空重选</button></div>'+
+      (ready ? "" : '<p class="sub">选满 '+cfg().mainCount+' 个'+cfg().mainName+'和 '+cfg().specialCount+' 个'+cfg().specialName+'就能保存。</p>');
+  }
+  h += '</section>';
+
+  /* 复式 */
+  var copt = COMPOUND_OPTIONS[state.game][state.compoundOpt];
+  var cbets = compoundBets(state.game, copt);
+  var comp = compoundCurrent();
+  var compSaved = isSaved(comp.main, comp.special);
+  h += '<section class="card" aria-label="复式号码推荐"><h2 class="font-display">复式号码</h2>'+
+    '<p class="sub" style="line-height:1.6">多选几个号组合成多注。先看清注数和金额，再决定买不买。</p>'+
+    '<div class="opt-row" role="group" aria-label="选择复式规格">'+
+    COMPOUND_OPTIONS[state.game].map(function(opt,i){
+      var b = compoundBets(state.game,opt);
+      return '<button class="opt'+(i===state.compoundOpt?" active":"")+'" data-action="compound-opt" data-i="'+i+'" aria-label="复式'+opt.main+'+'+opt.special+'，共'+b+'注'+(b*2)+'元">'+
+        opt.main+'+'+opt.special+' · '+b+'注'+(b*2)+'元</button>';
+    }).join("")+'</div>'+
+    '<div class="pick"><div class="sub" style="margin-bottom:.6rem">'+
+      (state.compoundRandom ? "自己随机的一组" : "按近100期走势推荐")+
+      ' · 复式 '+copt.main+'+'+copt.special+'，共 <b>'+cbets+' 注，'+(cbets*2)+' 元</b></div>'+
+      ballsHtml(comp.main, comp.special, 36)+
+      '<div class="btns"><button class="btn btn-gold" data-action="compound-random">自己一键随机</button>'+
+      '<button class="btn" data-action="compound-change">换一注推荐</button>'+
+      '<button class="btn '+(compSaved?"btn-green":"btn-primary")+'" data-action="compound-save">'+
+        (compSaved?"✓ 已存入号码本":"存入号码本")+'</button>'+
+      '<button class="btn" data-action="compound-copy">复制</button></div></div></section>';
+
+  /* 胆拖 */
+  var dopt = DANTUO_OPTIONS[state.game][state.dantuoOpt];
+  var dbets = dantuoBets(state.game, dopt);
+  var dt = dantuoCurrent();
+  var dtMain = dt.dan.concat(dt.tuo).sort(function(a,b){return a-b;});
+  var dtSaved = isSaved(dtMain, dt.special);
+  h += '<section class="card" aria-label="胆拖号码推荐"><h2 class="font-display">胆拖号码</h2>'+
+    '<p class="sub" style="line-height:1.6">金色的是胆码（每注都带），红色的是拖码。胆码按热号推荐。</p>'+
+    '<div class="opt-row" role="group" aria-label="选择胆拖规格">'+
+    DANTUO_OPTIONS[state.game].map(function(opt,i){
+      var b = dantuoBets(state.game,opt);
+      return '<button class="opt'+(i===state.dantuoOpt?" active":"")+'" data-action="dantuo-opt" data-i="'+i+'" aria-label="胆'+opt.dan+'拖'+opt.tuo+'，共'+b+'注'+(b*2)+'元">'+
+        '胆'+opt.dan+'拖'+opt.tuo+' · '+b+'注'+(b*2)+'元</button>';
+    }).join("")+'</div>'+
+    '<div class="pick"><div class="sub" style="margin-bottom:.6rem">'+
+      (state.dantuoRandom ? "自己随机的一组" : "按近100期走势推荐")+
+      ' · 胆 '+dt.dan.map(pad).join(" ")+'，拖 '+dt.tuo.map(pad).join(" ")+
+      '，共 <b>'+dbets+' 注，'+(dbets*2)+' 元</b></div>'+
+      ballsHtml(dtMain, dt.special, 36, dt.dan)+
+      '<div class="btns"><button class="btn btn-gold" data-action="dantuo-random">自己一键随机</button>'+
+      '<button class="btn" data-action="dantuo-change">换一注推荐</button>'+
+      '<button class="btn '+(dtSaved?"btn-green":"btn-primary")+'" data-action="dantuo-save">'+
+        (dtSaved?"✓ 已存入号码本":"存入号码本")+'</button>'+
+      '<button class="btn" data-action="dantuo-copy">复制</button></div></div></section>';
+
+  /* 已保存 */
+  h += '<section class="card" aria-label="我的号码本"><div class="row">'+
+    '<h2 class="font-display">已保存的号码</h2><span class="sub">'+cfg().name+' · 共 '+picks.length+' 注</span></div>'+
+    '<p class="sub" style="line-height:1.6">号码本从空开始，存的号码只在本次打开期间保留，关掉页面会清空。想留底就一键复制发到微信里。</p>';
+  if (picks.length){
+    h += '<div class="btns"><button class="btn btn-primary" data-action="copy-saved-five">一键复制'+
+      (picks.length>=5?"五注":"已存"+picks.length+"注")+'</button>'+
+      '<button class="btn btn-danger" data-action="delete-all">一键删除全部</button></div>';
+    if (state.confirmDelete){
+      h += '<div class="confirm" role="alertdialog" aria-label="确认一键删除全部保存号码">'+
+        '<b>确定要删光'+cfg().name+'这 '+picks.length+' 注吗？</b>'+
+        '<div class="sub" style="margin-top:.3rem">只删当前玩法，另一个玩法不受影响。删了不能恢复。</div>'+
+        '<div class="btns"><button class="btn btn-danger" data-action="delete-all-yes">确定删除全部</button>'+
+        '<button class="btn" data-action="delete-all-no">先不删</button></div></div>';
+    }
+    picks.forEach(function(p){
+      h += '<div class="pick"><div class="row"><span class="ptitle">第 '+p.issue+' 期 · '+esc(p.label)+'</span></div>'+
+        '<div style="margin-top:.6rem">'+ballsHtml(p.main, p.special, 34)+'</div>'+
+        '<div class="btns"><button class="btn" data-action="copy-saved" data-id="'+p.id+'">复制</button>'+
+        '<button class="btn btn-danger" data-action="delete-saved" data-id="'+p.id+'">删除</button></div></div>';
+    });
+  } else {
+    h += '<p class="sub" style="line-height:1.7;margin-top:.6rem">号码本还是空的。去「推荐」存一注，或者点上面「随机并存入」试试。</p>'+
+      '<div class="btns"><button class="btn btn-primary" data-action="tab" data-tab="recommend">去看推荐</button></div>';
+  }
+  h += '</section>';
+  return h;
+}
+function trendHtml(){
+  var draws = drawsOf(state.game);
+  var mainStats = analyze(state.game,false), specialStats = analyze(state.game,true);
+  var byFreq = mainStats.slice().sort(function(a,b){return b.freq-a.freq;});
+  var hot = byFreq.slice(0,8);
+  var cold = byFreq.slice(-8).reverse();
+  var omit = mainStats.slice().sort(function(a,b){return b.omission-a.omission;}).slice(0,8);
+  var recent30 = draws.slice(0,30);
+  var avgSum = recent30.reduce(function(a,d){
+    return a + d[2].reduce(function(x,y){return x+y;},0); },0)/recent30.length;
+  var oddTotal = recent30.reduce(function(a,d){
+    return a + d[2].filter(function(n){return n%2===1;}).length; },0);
+  var oddPct = Math.round(oddTotal/(recent30.length*cfg().mainCount)*100);
+  var maxFreq = Math.max.apply(null, mainStats.map(function(s){return s.freq;}));
+  var maxSFreq = Math.max.apply(null, specialStats.map(function(s){return s.freq;}));
+
+  function group(title, list, note){
+    return '<div style="margin-top:1.1rem"><b>'+title+'</b> <span class="sub">'+note+'</span>'+
+      '<div style="margin-top:.6rem">'+ballsHtml(list.map(function(s){return s.n;}), [], 34).replace('<span class="plus">+</span>','')+'</div>'+
+      '<div class="sub" style="margin-top:.4rem">'+list.map(function(s){
+        return pad(s.n)+'（'+s.freq+'次·遗漏'+s.omission+'期）'; }).join("　")+'</div></div>';
+  }
+  var h = pageHeadHtml();
+  h += '<section class="card" aria-label="走势分析"><h2 class="font-display">'+cfg().name+'走势</h2>'+
+    '<p class="sub" style="line-height:1.6">基于近 '+draws.length+' 期真实开奖（'+draws[draws.length-1][1]+' 至 '+draws[0][1]+'）。走势只是回望统计，不代表下一期更容易开出。</p>'+
+    '<div class="stat-grid">'+
+    '<div class="stat"><div class="v">'+avgSum.toFixed(1)+'</div><div class="k">近30期平均和值</div></div>'+
+    '<div class="stat"><div class="v">'+oddPct+'%</div><div class="k">近30期奇数占比</div></div>'+
+    '<div class="stat"><div class="v">'+fmtPool(draws[0][4])+'</div><div class="k">最新奖池</div></div></div>'+
+    group(cfg().mainName+"热号", hot, "近100期出现最多")+
+    group(cfg().mainName+"冷号", cold, "近100期出现最少")+
+    group("遗漏最久", omit, "最久没开出的号码")+
+    '<div style="margin-top:1.3rem"><b>'+cfg().mainName+'出现次数</b> <span class="sub">近100期</span>'+
+    mainStats.map(function(s){
+      return '<div class="freq-row"><span class="fn">'+pad(s.n)+'</span>'+
+        '<span class="freq-bar"><span class="freq-fill" style="display:block;width:'+Math.round(s.freq/maxFreq*100)+'%"></span></span>'+
+        '<span>'+s.freq+'次 · 遗漏'+s.omission+'期</span></div>';
+    }).join("")+'</div>'+
+    '<div style="margin-top:1.3rem"><b>'+cfg().specialName+'出现次数</b> <span class="sub">近100期</span>'+
+    specialStats.map(function(s){
+      return '<div class="freq-row"><span class="fn">'+pad(s.n)+'</span>'+
+        '<span class="freq-bar"><span class="freq-fill blue" style="display:block;width:'+Math.round(s.freq/maxSFreq*100)+'%"></span></span>'+
+        '<span>'+s.freq+'次 · 遗漏'+s.omission+'期</span></div>';
+    }).join("")+'</div></section>';
+  return h;
+}
+function historyHtml(){
+  var draws = drawsOf(state.game);
+  var list = state.historyAll ? draws : draws.slice(0,20);
+  var h = pageHeadHtml();
+  h += '<section class="card" aria-label="往期开奖号码"><div class="row">'+
+    '<h2 class="font-display">'+cfg().name+'往期开奖</h2><span class="sub">近 '+draws.length+' 期</span></div>'+
+    '<div style="margin-top:.5rem">'+
+    list.map(function(d){
+      var sum = d[2].reduce(function(a,b){return a+b;},0);
+      return '<div class="hist-row"><span><b>第 '+d[0]+' 期</b>'+
+        '<span class="sub" style="display:block">'+d[1]+' · 和值'+sum+'</span></span>'+
+        ballsHtml(d[2], d[3], 30)+'</div>';
+    }).join("")+'</div>'+
+    (state.historyAll ? "" :
+      '<div class="btns"><button class="btn btn-primary" data-action="history-all">展开全部 '+draws.length+' 期</button></div>')+
+    '</section>';
+  return h;
+}
+function footerHtml(){
+  return '<footer><p>开奖数据来源：500彩票网数据图表，更新于 '+AS_OF+'（北京时间）。'+
+    '号码请以中国体育彩票 / 中国福利彩票官方公告为准。</p>'+
+    '<p>推荐按往期走势计算，开奖结果随机，仅供娱乐参考。理性购彩，量力而行，未满18周岁不得购买彩票。</p></footer>';
+}
+
+/* ---------- 渲染与交互 ---------- */
+var ICONS = {
+  home:'<path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/>',
+  recommend:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+  notebook:'<path d="M6 3.5h12.5V21H6z"/><path d="M10 3.5v5l2.2-1.6L14.5 8.5v-5"/>',
+  trend:'<path d="M4 4v16h16"/><path d="M6.5 16.5 10 11l3.5 2.8L19 6.5"/>',
+  history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>'
+};
+function renderTabbar(){
+  document.getElementById("tabbar").innerHTML = TABS.map(function(t){
+    return '<button data-action="tab" data-tab="'+t.key+'" class="'+(state.tab===t.key?"active":"")+'" aria-label="切换到'+t.title+'">'+
+      '<span class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[t.key]+'</svg></span>'+
+      '<span>'+t.label+'</span></button>';
+  }).join("");
+}
+function render(){
+  var body = state.tab==="home" ? homeHtml()
+    : state.tab==="recommend" ? recommendHtml()
+    : state.tab==="notebook" ? notebookHtml()
+    : state.tab==="trend" ? trendHtml()
+    : historyHtml();
+  document.getElementById("app").innerHTML = body + footerHtml();
+  renderTabbar();
+}
+function toggleIn(list, n, maxCount){
+  var i = list.indexOf(n);
+  if (i>=0) list.splice(i,1);
+  else if (list.length < maxCount){ list.push(n); list.sort(function(a,b){return a-b;}); }
+  else { showToast("选满了", "最多选 "+maxCount+" 个，先点掉一个再选。"); return; }
+  render();
+}
+document.addEventListener("click", function(e){
+  var el = e.target.closest ? e.target.closest("[data-action]") : null;
+  if (!el) return;
+  var a = el.getAttribute("data-action");
+  var iss = issueOf(state.game);
+  if (a==="tab") goTab(el.getAttribute("data-tab"));
+  else if (a==="game") switchGame(el.getAttribute("data-game"));
+  else if (a==="close-toast") document.getElementById("toast-root").innerHTML = "";
+  else if (a==="go-notebook"){ document.getElementById("toast-root").innerHTML=""; goTab("notebook"); }
+  else if (a==="save-rec"){
+    var rec = recommendations()[+el.getAttribute("data-i")];
+    savePick(rec.main, rec.special, rec.title);
+  }
+  else if (a==="copy-rec"){
+    var r2 = recommendations()[+el.getAttribute("data-i")];
+    copyText(pickText(r2.main, r2.special), "已复制", pickText(r2.main, r2.special));
+  }
+  else if (a==="change-rec"){
+    var st = STRATEGIES[+el.getAttribute("data-i")];
+    var k = state.game+"-"+st.key;
+    state.nonces[k] = (state.nonces[k]||0)+1;
+    render();
+  }
+  else if (a==="copy-five"){
+    var lines = [cfg().name+" 第"+iss+"期 五注推荐"].concat(
+      recommendations().map(function(rec,i){
+        return "第"+(i+1)+"注 "+rec.title+"："+rec.main.map(pad).join(" ")+" + "+rec.special.map(pad).join(" ");
+      }));
+    copyText(lines.join("\n"), "五注号码已复制",
+      cfg().name+"第"+iss+"期五注推荐已复制，可以粘贴到微信、备忘录里了。");
+  }
+  else if (a==="toggle-picker"){ state.showPicker = !state.showPicker; render(); }
+  else if (a==="toggle-main") toggleIn(state.myMain, +el.getAttribute("data-n"), cfg().mainCount);
+  else if (a==="toggle-special") toggleIn(state.mySpecial, +el.getAttribute("data-n"), cfg().specialCount);
+  else if (a==="clear-mine"){ state.myMain=[]; state.mySpecial=[]; render(); }
+  else if (a==="save-mine") savePick(state.myMain, state.mySpecial, "自选");
+  else if (a==="random-fill" || a==="random-save"){
+    state.myMain = randomNumbers(cfg().mainMax, cfg().mainCount);
+    state.mySpecial = randomNumbers(cfg().specialMax, cfg().specialCount);
+    state.showPicker = true;
+    if (a==="random-save") savePick(state.myMain, state.mySpecial, "一键随机");
+    else {
+      render();
+      showToast("一键随机选好了", cfg().name+"第"+iss+"期："+state.myMain.map(pad).join(" ")+
+        " + "+state.mySpecial.map(pad).join(" ")+"。满意就点「保存这注自选」，不满意再点一次换一注。");
+    }
+  }
+  else if (a==="compound-opt"){
+    state.compoundOpt = +el.getAttribute("data-i"); state.compoundRandom = null; render();
+  }
+  else if (a==="compound-change"){ state.compoundNonce++; state.compoundRandom = null; render(); }
+  else if (a==="compound-random"){
+    var copt = COMPOUND_OPTIONS[state.game][state.compoundOpt];
+    state.compoundRandom = {
+      main: randomNumbers(cfg().mainMax, copt.main),
+      special: randomNumbers(cfg().specialMax, copt.special)
+    };
+    render();
+    var cb = compoundBets(state.game, copt);
+    showToast("复式随机选好了", cfg().mainName+" "+state.compoundRandom.main.map(pad).join(" ")+
+      " + "+cfg().specialName+" "+state.compoundRandom.special.map(pad).join(" ")+
+      "，共"+cb+"注"+(cb*2)+"元。不满意再点一次换一组。");
+  }
+  else if (a==="compound-save"){
+    var co2 = COMPOUND_OPTIONS[state.game][state.compoundOpt];
+    var comp = compoundCurrent();
+    savePick(comp.main, comp.special, "复式"+co2.main+"+"+co2.special);
+  }
+  else if (a==="compound-copy"){
+    var co3 = COMPOUND_OPTIONS[state.game][state.compoundOpt];
+    var comp2 = compoundCurrent(), cb2 = compoundBets(state.game, co3);
+    copyText(cfg().name+" 第"+iss+"期 复式"+co3.main+"+"+co3.special+"（"+cb2+"注，"+(cb2*2)+"元）："+
+      cfg().mainName+" "+comp2.main.map(pad).join(" ")+" + "+cfg().specialName+" "+comp2.special.map(pad).join(" "),
+      "复式号码已复制");
+  }
+  else if (a==="dantuo-opt"){
+    state.dantuoOpt = +el.getAttribute("data-i"); state.dantuoRandom = null; render();
+  }
+  else if (a==="dantuo-change"){ state.dantuoNonce++; state.dantuoRandom = null; render(); }
+  else if (a==="dantuo-random"){
+    var dopt = DANTUO_OPTIONS[state.game][state.dantuoOpt];
+    var dan = randomNumbers(cfg().mainMax, dopt.dan);
+    state.dantuoRandom = {
+      dan: dan,
+      tuo: randomNumbers(cfg().mainMax, dopt.tuo, dan),
+      special: randomNumbers(cfg().specialMax, cfg().specialCount)
+    };
+    render();
+    var db = dantuoBets(state.game, dopt);
+    showToast("胆拖随机选好了", "胆 "+dan.map(pad).join(" ")+"，拖 "+
+      state.dantuoRandom.tuo.map(pad).join(" ")+" + "+cfg().specialName+" "+
+      state.dantuoRandom.special.map(pad).join(" ")+"，共"+db+"注"+(db*2)+"元。不满意再点一次换一组。");
+  }
+  else if (a==="dantuo-save"){
+    var dt = dantuoCurrent();
+    savePick(dt.dan.concat(dt.tuo), dt.special, "胆拖 胆:"+dt.dan.map(pad).join(" "));
+  }
+  else if (a==="dantuo-copy"){
+    var do2 = DANTUO_OPTIONS[state.game][state.dantuoOpt];
+    var dt2 = dantuoCurrent(), db2 = dantuoBets(state.game, do2);
+    copyText(cfg().name+" 第"+iss+"期 胆拖 胆"+do2.dan+"拖"+do2.tuo+"（"+db2+"注，"+(db2*2)+"元）："+
+      cfg().mainName+"胆 "+dt2.dan.map(pad).join(" ")+"，拖 "+dt2.tuo.map(pad).join(" ")+
+      " + "+cfg().specialName+" "+dt2.special.map(pad).join(" "), "胆拖号码已复制");
+  }
+  else if (a==="copy-saved-five"){
+    var five = state.picks.filter(function(p){return p.game===state.game;}).slice(0,5);
+    var text = [cfg().name+" 我的号码本（"+five.length+"注）"].concat(five.map(function(p,i){
+      return "第"+(i+1)+"注 第"+p.issue+"期 "+p.label+"："+p.main.map(pad).join(" ")+" + "+p.special.map(pad).join(" ");
+    })).join("\n");
+    copyText(text, five.length>=5 ? "保存的五注已复制" : "保存的"+five.length+"注已复制");
+  }
+  else if (a==="copy-saved"){
+    var p1 = state.picks.find(function(p){return p.id===+el.getAttribute("data-id");});
+    if (p1) copyText(cfg().name+" 第"+p1.issue+"期 "+p1.main.map(pad).join(" ")+" + "+p1.special.map(pad).join(" "), "已复制");
+  }
+  else if (a==="delete-saved"){
+    var id = +el.getAttribute("data-id");
+    state.picks = state.picks.filter(function(p){return p.id!==id;});
+    showToast("已删除", "这一注已经从号码本删掉。");
+    render();
+  }
+  else if (a==="delete-all"){ state.confirmDelete = true; render(); }
+  else if (a==="delete-all-no"){ state.confirmDelete = false; render(); }
+  else if (a==="delete-all-yes"){
+    var n = state.picks.filter(function(p){return p.game===state.game;}).length;
+    state.picks = state.picks.filter(function(p){return p.game!==state.game;});
+    state.confirmDelete = false;
+    showToast("已一键删除", cfg().name+"号码本里 "+n+" 注已全部删掉，另一个玩法不受影响。");
+    render();
+  }
+  else if (a==="history-all"){ state.historyAll = true; render(); }
+});
+
+/* 时钟与倒计时每秒走；跨过开奖时刻自动刷新期号 */
+var lastIssueKey = "";
+function tick(){
+  var now = new Date(), sh = shanghaiNow(now);
+  var clock = document.getElementById("clock");
+  if (clock) clock.textContent = pad(sh.hh)+":"+pad(sh.mm)+":"+pad(sh.ss);
+  var cd = document.getElementById("countdown");
+  if (cd) cd.textContent = countdownText(nextDraw(state.game, now).at, now);
+  var key = issueOf("dlt")+"-"+issueOf("ssq")+"-"+sh.y+sh.m+sh.d;
+  if (lastIssueKey && key !== lastIssueKey) render();
+  lastIssueKey = key;
+}
+render();
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
